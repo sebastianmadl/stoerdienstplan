@@ -162,6 +162,9 @@
   .pv-btn{flex:1;font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:14px 10px;cursor:pointer;
     background:var(--green);color:#fff}
   .pv-btn.sec{background:#eef0f1;color:var(--text)}
+  .pv-btn:disabled{opacity:.4;cursor:default}
+  .pv-more{text-align:center;font-size:13px;font-weight:600;color:var(--green);padding:9px 16px 0;border-top:1px solid var(--line)}
+  .pv-more + .pv-actions{border-top:0;padding-top:9px}
   .pv-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:2px}
   .sign{display:inline-block;margin:20px 0 4px;padding:8px 28px 0 2px;font-size:13px;font-weight:600;color:var(--green);
     border-top:1.5px solid color-mix(in srgb,var(--green) 45%,#fff)}
@@ -314,6 +317,7 @@
       <b>Zustimmung abgelehnt</b>
       <p>Ohne deine Zustimmung kann der Stördienstplan nicht genutzt werden. Die Seite wird in <span id="pvCount">5</span>&nbsp;Sekunden neu geladen.</p>
     </div>
+    <div class="pv-more hidden" id="pvMore">Bitte bis zum Ende scrollen ↓</div>
     <div class="pv-actions" id="pvAsk">
       <button class="pv-btn sec" id="pvNo" type="button">Ablehnen</button>
       <button class="pv-btn" id="pvYes" type="button">Akzeptieren</button>
@@ -610,8 +614,18 @@ function openPv(mode){
   $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
   pv.classList.remove('hidden'); $('pvBody').scrollTop = 0;
   document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => requestAnimationFrame(() => pv.classList.add('open')));
+  // Zustimmen geht erst, wenn die Hinweise bis zum Ende durchgescrollt wurden
+  pvRead = mode !== 'ask'; $('pvYes').disabled = !pvRead; $('pvMore').classList.toggle('hidden', pvRead);
+  requestAnimationFrame(() => requestAnimationFrame(() => { pv.classList.add('open'); checkRead(); }));
 }
+let pvRead = true;
+function checkRead(){
+  const b = $('pvBody');
+  if (pvRead || pvMode !== 'ask' || !b.clientHeight || b.scrollTop + b.clientHeight < b.scrollHeight - 12) return;
+  pvRead = true; $('pvYes').disabled = false; $('pvMore').classList.add('hidden');
+}
+$('pvBody').addEventListener('scroll', checkRead, {passive:true});
+addEventListener('resize', checkRead);
 function closePv(){
   const pv = $('pv'); pv.classList.remove('open'); pvMode = '';
   document.body.style.overflow = '';
@@ -623,7 +637,7 @@ $('pvYes').onclick = () => {
 };
 $('pvNo').onclick = () => {
   clearLocal(); pvMode = 'declined';
-  $('pvBody').classList.add('hidden'); $('pvAsk').classList.add('hidden');
+  $('pvBody').classList.add('hidden'); $('pvAsk').classList.add('hidden'); $('pvMore').classList.add('hidden');
   $('pvErr').classList.remove('hidden'); $('pvReload').classList.remove('hidden');
   let n = 5;
   const iv = setInterval(() => { $('pvCount').textContent = --n; if (n <= 0){ clearInterval(iv); location.reload(); } }, 1000);
@@ -705,7 +719,7 @@ function startSplash(logo){
   if (logo) $('sLogo').replaceChildren(logo.splashSvg);
   else $('sLogo').innerHTML = '<span class="fallback">ENERCON</span>';
   sp.classList.remove('loading');
-  if (reduce){ sp.classList.add('instant','ready'); return showWelcome(); }
+  if (reduce){ sp.classList.add('instant','ready'); return afterAnim(); }
   requestAnimationFrame(() => {
     const svg = logo && logo.splashSvg, r = svg && addRotor(svg);
     if (r){ // Start: nur das Bildzeichen, groß in der Bildschirmmitte; der Schriftzug kommt erst danach dazu
@@ -717,7 +731,7 @@ function startSplash(logo){
     }
     requestAnimationFrame(() => {
       sp.classList.add('ready');
-      setTimeout(() => r ? spin(r, svg) : showWelcome(), 300);
+      setTimeout(() => r ? spin(r, svg) : afterAnim(), 300);
     });
   });
 }
@@ -736,7 +750,7 @@ function spin(r, svg){
     const T = skip ? 0 : 750;
     svg.style.transition = `transform ${T}ms cubic-bezier(.65,0,.25,1)`;
     r.word.forEach(n => { n.style.transition = `opacity ${skip ? 0 : 450}ms ${skip ? 0 : 300}ms`; n.style.opacity = ''; });
-    setTimeout(() => { svg.style.transform = ''; setTimeout(showWelcome, T + (skip ? 0 : 150)); }, skip ? 0 : 100);
+    setTimeout(() => { svg.style.transform = ''; setTimeout(afterAnim, T + (skip ? 0 : 150)); }, skip ? 0 : 100);
   };
   skipSpin = () => finish(true);
   $('splash').classList.add('spinning');
@@ -749,6 +763,11 @@ function spin(r, svg){
 }
 $('splash').onclick = e => { if (skipSpin && !e.target.closest('button')) skipSpin(); };
 
+// Wer schon zugestimmt und einen Plan geladen hat, kommt nach der Animation direkt in die App
+function afterAnim(){
+  let known = false; try { known = hasConsent() && !!localStorage.getItem(STORE); } catch(e){}
+  known ? enterApp() : showWelcome();
+}
 function showWelcome(){
   if (welcomeShown) return; welcomeShown = true;
   $('splash').classList.add('welcome');
