@@ -91,6 +91,7 @@
   .dday b{font-weight:600;white-space:nowrap}
   .dday span{color:var(--text);text-align:right;white-space:nowrap}
   .dday small{grid-column:1 / -1;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  .dday small:only-child{margin-top:0}
   @media (max-width:389px){.det-in{padding-left:18px}}
   @media (prefers-reduced-motion: reduce){.det{transition:none}}
   .shift{font-size:12px;font-weight:700;padding:5px 0;border-radius:6px;width:46px;text-align:center;flex:none}
@@ -463,12 +464,20 @@ function matesOn(date, shift, site, self){
   }
   return (MATES.get(date + '|' + shift + '|' + site) || []).filter(n => n !== self).sort((a,b) => a.localeCompare(b, 'de'));
 }
+// Aufeinanderfolgende Tage mit gleicher Uhrzeit und denselben Kollegen werden zu einer Zeile zusammengefasst,
+// z. B. Mo–Fr mit Kollege A, Sa–So mit Kollege B
 function detailHtml(b, self){
-  return b.list.map(({d, time}) => {
-    const m = matesOn(iso(d), b.shift, b.site, self);
-    return `<div class="dday"><b>${WD[d.getUTCDay()]} ${fmt(d)}</b><span>${esc(time)} Uhr</span>
-      <small>${m.length ? 'mit ' + m.map(esc).join(', ') : 'kein Kollege eingetragen'}</small></div>`;
-  }).join('');
+  const parts = [];
+  for (const {d, time} of b.list){
+    const m = matesOn(iso(d), b.shift, b.site, self), key = time + '|' + m.join('|'), last = parts[parts.length-1];
+    if (last && last.key === key) last.to = d; else parts.push({key, from:d, to:d, time, m});
+  }
+  const who = m => m.length ? 'mit ' + m.map(esc).join(', ') : 'kein Kollege eingetragen';
+  // Gilt für den ganzen Dienst dasselbe, stehen Tage und Uhrzeit schon in der Zeile darüber
+  if (parts.length === 1) return `<div class="dday"><small>${who(parts[0].m)}</small></div>`;
+  return parts.map(({from, to, time, m}) => `<div class="dday"><b>${to > from
+      ? `${WD[from.getUTCDay()]} – ${WD[to.getUTCDay()]} · ${fmt(from)} – ${fmt(to)}` : `${WD[from.getUTCDay()]} ${fmt(from)}`}</b><span>${esc(time)} Uhr</span>
+      <small>${who(m)}</small></div>`).join('');
 }
 
 function dayLabel(b){
