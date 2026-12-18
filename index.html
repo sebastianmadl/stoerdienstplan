@@ -141,6 +141,15 @@
   .drop span{font-size:13px;color:var(--muted)}
   .err{color:#b3261e;font-size:14px;margin-top:10px}
   .btn.ok{margin-top:12px}
+  .tip{display:flex;gap:14px;align-items:flex-start;padding:16px 16px 14px;margin-bottom:14px;border:1.5px solid color-mix(in srgb,var(--green) 35%,#fff);animation:viewin .35s}
+  .tip > svg{flex:none;color:var(--green);margin-top:1px}
+  .tip-t{flex:1;min-width:0}
+  .tip-t b{display:block;font-size:16px}
+  .tip-t span{display:block;font-size:14px;line-height:1.45;color:var(--muted);margin-top:3px}
+  .tip-a{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+  .tip-a button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:999px;padding:8px 14px;cursor:pointer}
+  .tip-no{background:#eef0f1;color:var(--text)}
+  .tip-yes{background:var(--green);color:#fff}
   .btn:disabled{background:#c9d1d6;color:#fff;cursor:default}
   .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
     font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
@@ -498,6 +507,11 @@
     </div></div>
 
     <div id="result" class="hidden">
+      <div class="card tip hidden" id="instTip">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5M10.5 18h3"/></svg>
+        <div class="tip-t"><b>Als App installieren?</b><span>Dann bleiben dein Plan und deine Auswahl dauerhaft gespeichert, und die App startet direkt vom Home-Bildschirm.</span>
+          <div class="tip-a"><button type="button" class="tip-no" id="tipNo">Nicht jetzt</button><button type="button" class="tip-yes" id="tipYes">Installieren</button></div></div>
+      </div>
       <div class="stats">
         <div class="stat"><b id="count">0</b><span>Diensttage ab heute</span></div>
         <div class="stat"><b id="next">–</b><span>Nächster Dienst</span></div>
@@ -551,7 +565,8 @@
       <ul>
         <li>den ausgelesenen Plan (Namen, Datum, Schicht, Uhrzeit, Servicestation),</li>
         <li>die zuletzt gewählte Servicestation und den gewählten Namen,</li>
-        <li>deine Zustimmung zu diesen Hinweisen.</li>
+        <li>deine Zustimmung zu diesen Hinweisen,</li>
+        <li>ob du den Hinweis zum Installieren ausgeblendet hast.</li>
       </ul>
       <p>Damit die App auch ohne Internet startet, speichert dein Browser außerdem die Seite selbst und das Logo zwischen. Diese Daten verlassen dein Gerät nicht. Mit „Daten löschen“ im Menü oben rechts löschst du sie jederzeit vollständig, auch deine Zustimmung. Alternativ geht das in den Einstellungen deines Browsers. Auf Geräten, die auch andere benutzen, lösche die Daten bitte nach der Nutzung.</p>
 
@@ -1147,12 +1162,22 @@ function pick(n){
   $('name').value = n; fillNames(); $('name').value = n;
   okState();
 }
+// einmaliger Hinweis zum Installieren: nur im Browser, nicht in der installierten App
+function tipState(){
+  let off = false; try { off = !!localStorage.getItem('sd_tip_off'); } catch(e){}
+  $('instTip').classList.toggle('hidden', off || isInstalled() || !CUR);
+}
+function tipOff(){ try { localStorage.setItem('sd_tip_off', '1'); } catch(e){} $('instTip').classList.add('hidden'); }
+$('tipNo').onclick = tipOff;
+$('tipYes').onclick = () => { tipOff(); $('mInstall').onclick(); };
+// gespeicherte Daten möglichst vor automatischem Löschen schützen (v. a. Android bei Speichermangel)
+function keepData(){ try { navigator.storage?.persist?.().catch(() => {}); } catch(e){} }
 function okState(){ $('nameOk').disabled = !$('name').value; }
 function confirmName(){
   const n = $('name').value; if (!n) return;
   CUR = n;
   try { localStorage.setItem('sd_name', n); localStorage.setItem('sd_site', $('site').value); } catch(e){}
-  render(); setSel(false); scrollTo(0, 0);
+  render(); setSel(false); scrollTo(0, 0); tipState(); keepData();
 }
 $('nameOk').onclick = confirmName;
 // Auswahl ein-/ausklappen: offen, solange kein Name gewählt ist; nach der Wahl klappt sie zu
@@ -1178,7 +1203,7 @@ function show(data){
   $('name').value = ''; CUR = '';
   fillNames();
   if (saved && data.names.includes(saved)) { CUR = saved; $('name').value = saved; fillNames(); $('name').value = saved; }
-  okState(); render(); setSel(!CUR); setTab(false);
+  okState(); render(); setSel(!CUR); setTab(false); tipState(); if (CUR) keepData();
 }
 $('site').onchange = () => {
   // passt der gewählte Name nicht zur Station, Auswahl zurücksetzen
@@ -1283,7 +1308,7 @@ addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, {passive:
 
 /* ---------- Menü oben rechts: App installieren, Daten löschen ---------- */
 const IS_IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isInstalled = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+function isInstalled(){ return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches; }
 let installEvt = null; // Chrome/Android bieten die Installation selbst an; das Angebot wird für den Menüpunkt aufgehoben
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; });
 addEventListener('appinstalled', () => { installEvt = null; });
