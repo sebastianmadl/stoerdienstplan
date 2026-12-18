@@ -265,8 +265,10 @@
   .hx-d{padding:10px 14px;border-top:1px solid #e6eaec}
   .hx-d b{display:block;font-size:14px} .hx-d span,.hx-d small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
   .hx-me{color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;font-weight:600}
-  .about{overflow:auto;border-radius:inherit}
-  .about-top{background:var(--green);color:#fff;text-align:center;padding:34px 20px 26px;border-radius:20px 20px 0 0}
+  .pop-box.about{display:block;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;max-width:440px}
+  .about-top{position:relative;background:var(--green);color:#fff;text-align:center;padding:34px 20px 26px}
+  .pop-x.light{position:absolute;top:12px;right:12px;background:rgba(255,255,255,.18);color:#fff}
+  .about-in{padding-bottom:18px!important}
   .about-logo svg{height:34px;width:auto;display:block;margin:0 auto}
   .about-logo{font-size:26px;font-weight:800;letter-spacing:.04em}
   .about-name{font-size:21px;font-weight:600;margin-top:14px;padding-top:12px;display:inline-block;border-top:1.5px solid rgba(255,255,255,.55);padding-left:18px;padding-right:18px}
@@ -296,7 +298,7 @@
     border:0;border-top:1px solid var(--line);padding:13px 18px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
   .othst span{flex:1}
   .othst:active{background:var(--green-light)}
-  .pop{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
+  .pop{touch-action:none;position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
     background:rgba(8,24,28,.45);opacity:0;transition:opacity .22s}
   .pop.open{opacity:1}
   .pop-box{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;
@@ -307,7 +309,7 @@
   .pop-h b{display:block;font-size:18px}
   .pop-h small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
   .pop-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#eef0f1;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
-  .pop-b{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 0 10px}
+  .pop-b{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;padding:4px 0 10px}
   .pop-st h4{display:flex;align-items:center;gap:8px;margin:0;padding:14px 18px 8px;font-size:16px;color:var(--green)}
   .pop-st + .pop-st{border-top:6px solid #eef0f1}
   .pop-st .blk:first-of-type{border-top:0}
@@ -363,6 +365,27 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="pop-b cal" id="wkBody"></div>
+  </div>
+</div>
+
+<div class="pop hidden" id="abPop" role="dialog" aria-modal="true" aria-label="Über diese App">
+  <div class="pop-box about">
+      <div class="about-top"><button type="button" class="pop-x light" id="abClose" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
+      <div class="about-in">
+        <p class="about-gift">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-1.500-4-6-4.500-6-1.800C6 7.400 8.500 8 12 8zm0 0c1.500-4 6-4.500 6-1.800C18 7.400 15.500 8 12 8z"/></svg>
+          Ein Weihnachtsgeschenk (2026) für das komplette ENERCON Service Team Österreich.</p>
+        <dl>
+          <dt>Erstellt von</dt><dd>Sebastian M.</dd>
+          <dt>Wofür</dt><dd>Der Stördienstplan in vereinfachter Form: deine eigenen Dienste auf einen Blick, mit Export in deinen Kalender und einer Übersicht aller Stördienste.</dd>
+        </dl>
+        <button type="button" class="about-priv" id="aboutPriv">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.3 7.5 9.7 4.3-1.4 7.5-5.1 7.5-9.7V5.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.3"/></svg>
+          <span>Datenschutz &amp; Hinweise<small>Weitere Informationen</small></span>
+          <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
+        <div class="sign">© <span class="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
+      </div>
   </div>
 </div>
 
@@ -595,24 +618,6 @@
         <li>Zoomen ist in der App abgeschaltet.</li>
         <li>Unter <b>„Über diese App“</b> im Menü steht, wer die App erstellt hat.</li>
       </ul>
-    </div>
-    <div class="about hidden" id="pvAbout">
-      <div class="about-top"><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
-      <div class="about-in">
-        <p class="about-gift">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-1.500-4-6-4.500-6-1.800C6 7.400 8.500 8 12 8zm0 0c1.500-4 6-4.500 6-1.800C18 7.400 15.500 8 12 8z"/></svg>
-          Ein Weihnachtsgeschenk (2026) für das komplette ENERCON Service Team Österreich.</p>
-        <dl>
-          <dt>Erstellt von</dt><dd>Sebastian M.</dd>
-          <dt>Wofür</dt><dd>Der Stördienstplan in vereinfachter Form: deine eigenen Dienste auf einen Blick, mit Export in deinen Kalender und einer Übersicht aller Stördienste.</dd>
-        </dl>
-        <button type="button" class="about-priv" id="aboutPriv">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.3 7.5 9.7 4.3-1.4 7.5-5.1 7.5-9.7V5.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.3"/></svg>
-          <span>Datenschutz &amp; Hinweise<small>Weitere Informationen</small></span>
-          <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
-        </button>
-        <div class="sign">© <span class="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
-      </div>
     </div>
     <div class="pv-err hidden" id="pvErr">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -970,18 +975,24 @@ function openWeekPop(key){
     const wk = idx.get(st)?.get(key);
     return `<div class="pop-st"><h4>${PIN}${esc(st)}</h4>${wk ? shiftsHtml(wk.shifts, me) : '<div class="none">Keine Einträge in dieser Woche.</div>'}</div>`;
   }).join('');
-  const p = $('wkPop'); p.classList.remove('hidden'); $('wkBody').scrollTop = 0; document.body.style.overflow = 'hidden';
+  $('wkBody').scrollTop = 0; openPop($('wkPop'));
+}
+// Fenster in der Mitte: öffnen/schließen, Seite dahinter bleibt stehen
+function openPop(p){
+  p.classList.remove('hidden'); document.body.style.overflow = 'hidden';
+  const sc = p.querySelector('.pop-b, .about'); if (sc) sc.scrollTop = 0;
   requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('open')));
 }
-function closeWeekPop(){
-  const p = $('wkPop'); if (p.classList.contains('hidden')) return;
+function closePop(p){
+  if (p.classList.contains('hidden')) return;
   p.classList.remove('open'); document.body.style.overflow = '';
   setTimeout(() => p.classList.add('hidden'), reduce ? 0 : 230);
 }
+const closeWeekPop = () => closePop($('wkPop'));
 $('calList').addEventListener('click', e => { const b = e.target.closest('.othst'); if (b){ e.stopPropagation(); openWeekPop(b.dataset.wk); } });
 $('wkClose').onclick = closeWeekPop;
 $('wkPop').onclick = e => { if (e.target === $('wkPop')) closeWeekPop(); };
-addEventListener('keydown', e => { if (e.key === 'Escape'){ closeWeekPop(); closeStMenu(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ closeWeekPop(); closePop($('abPop')); closeStMenu(); } });
 $('calPast').onclick = () => { calPast = !calPast; renderCal(); };
 
 /* ---------- Reiter unten ---------- */
@@ -1136,12 +1147,10 @@ let pvMode = '';
 function openPv(mode){
   pvMode = mode;
   const pv = $('pv');
-  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about');
-  $('pvAbout').classList.toggle('hidden', mode !== 'about');
-  if (mode === 'about'){ const l = $('logo').querySelector('svg'); $('aboutLogo').innerHTML = ''; if (l) $('aboutLogo').appendChild(l.cloneNode(true)); else $('aboutLogo').textContent = 'ENERCON'; }
+  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help');
   $('pvHelp').classList.toggle('hidden', mode !== 'help'); $('pvHelp').scrollTop = 0; $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
   $('pvAsk').classList.toggle('hidden', mode !== 'ask');
-  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about');
+  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help');
   $('pvInst').classList.toggle('hidden', mode !== 'install');
   $('pvQuit').classList.toggle('hidden', mode !== 'quit');
   $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
@@ -1207,8 +1216,14 @@ addEventListener('scroll', closeMenu, {passive:true});
 $('mQuit').onclick = () => { closeMenu(); openPv('quit'); };
 // Copyright: 2026 bis zum aktuellen Jahr des Geräts, frühere Jahre werden ignoriert
 { const y = new Date().getFullYear(); if (y > 2026) document.querySelectorAll('.cYear').forEach(e => e.textContent = '2026–' + y); }
-$('aboutPriv').onclick = () => openPv('info');
-$('mAbout').onclick = () => { closeMenu(); openPv('about'); };
+$('aboutPriv').onclick = () => { closePop($('abPop')); setTimeout(() => openPv('info'), reduce ? 0 : 200); };
+$('mAbout').onclick = () => {
+  closeMenu();
+  const l = $('logo').querySelector('svg'); $('aboutLogo').innerHTML = ''; if (l) $('aboutLogo').appendChild(l.cloneNode(true)); else $('aboutLogo').textContent = 'ENERCON';
+  openPop($('abPop'));
+};
+$('abClose').onclick = () => closePop($('abPop'));
+$('abPop').onclick = e => { if (e.target === $('abPop')) closePop($('abPop')); };
 $('mHelp').onclick = () => { closeMenu(); openPv('help'); };
 $('mInstall').onclick = async () => {
   closeMenu();
