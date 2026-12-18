@@ -265,6 +265,18 @@
   .hx-d{padding:10px 14px;border-top:1px solid #e6eaec}
   .hx-d b{display:block;font-size:14px} .hx-d span,.hx-d small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
   .hx-me{color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;font-weight:600}
+  .about{overflow:auto;border-radius:inherit}
+  .about-top{background:var(--green);color:#fff;text-align:center;padding:34px 20px 26px;border-radius:20px 20px 0 0}
+  .about-logo svg{height:34px;width:auto;display:block;margin:0 auto}
+  .about-logo{font-size:26px;font-weight:800;letter-spacing:.04em}
+  .about-name{font-size:21px;font-weight:600;margin-top:14px;padding-top:12px;display:inline-block;border-top:1.5px solid rgba(255,255,255,.55);padding-left:18px;padding-right:18px}
+  .about-in{padding:20px 22px 6px;text-align:center}
+  .about-gift{display:flex;align-items:center;gap:12px;text-align:left;font-size:15px;font-weight:600;line-height:1.4;color:var(--green);
+    background:var(--green-light);border-radius:12px;padding:14px 16px;margin:0 0 16px}
+  .about-gift svg{flex:none}
+  .about dl{margin:0;text-align:left}
+  .about dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:12px}
+  .about dd{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
   .inst{text-align:left;margin:16px auto 0;padding-left:24px;max-width:340px;font-size:15px;line-height:1.5;color:#33434f}
   .inst li{margin-bottom:8px}
   .inst b{display:inline;font-size:inherit;margin:0}
@@ -299,6 +311,9 @@
   <button type="button" role="menuitem" id="mHelp">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.9 2.4c-.8.5-1.3 1-1.3 2M12 17v.1"/></svg>
     Anleitung</button>
+  <button type="button" role="menuitem" id="mAbout">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.2v.1"/></svg>
+    Über diese App</button>
   <button type="button" role="menuitem" id="mQuit" class="danger">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12.5a1.5 1.5 0 0 0 1.5 1.5h7a1.5 1.5 0 0 0 1.5-1.5L18 7M9 7V4.5h6V7"/></svg>
     Daten löschen</button>
@@ -435,7 +450,7 @@
       <p>Die Nutzung ist freiwillig und erfolgt auf eigene Verantwortung. Eine Haftung für Schäden, die aus der Nutzung der App oder aus fehlerhaften, fehlenden oder veralteten Einträgen entstehen, ist ausgeschlossen, soweit das gesetzlich zulässig ist.</p>
 
       <p class="stand">Mit „Akzeptieren“ bestätigst du, dass du diese Hinweise gelesen hast und ihnen zustimmst. Stand: Dezember 2026</p>
-      <div class="sign">© <span id="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
+      <div class="sign">© <span class="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
     </div>
     <div class="pv-body help hidden" id="pvHelp">
       <h3>Anleitung</h3>
@@ -509,6 +524,20 @@
         <li>Die Excel wird nirgends hochgeladen. Mehr dazu unter <b>„Datenschutz &amp; Hinweise“</b> ganz unten.</li>
         <li>Die Startanimation lässt sich durch Antippen überspringen.</li>
       </ul>
+    </div>
+    <div class="about hidden" id="pvAbout">
+      <div class="about-top"><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
+      <div class="about-in">
+        <p class="about-gift">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="8" width="17" height="4"/><path d="M5 12v8.500h14V12M12 8v12.500M12 8c-1.500-4-6-4.500-6-1.800C6 7.400 8.500 8 12 8zm0 0c1.500-4 6-4.500 6-1.800C18 7.400 15.500 8 12 8z"/></svg>
+          Ein Weihnachtsgeschenk für das komplette ENERCON Service Team Österreich.</p>
+        <dl>
+          <dt>Erstellt von</dt><dd>Sebastian M.</dd>
+          <dt>Wofür</dt><dd>Zeigt deine Stördienste aus dem Schichtplan und trägt sie in deinen Kalender ein.</dd>
+          <dt>Datenschutz</dt><dd>Die Excel wird nur auf deinem Gerät gelesen und nirgends hochgeladen.</dd>
+        </dl>
+        <div class="sign">© <span class="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
+      </div>
     </div>
     <div class="pv-err hidden" id="pvErr">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -979,10 +1008,12 @@ let pvMode = '';
 function openPv(mode){
   pvMode = mode;
   const pv = $('pv');
-  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help');
+  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about');
+  $('pvAbout').classList.toggle('hidden', mode !== 'about');
+  if (mode === 'about'){ const l = $('logo').querySelector('svg'); $('aboutLogo').innerHTML = ''; if (l) $('aboutLogo').appendChild(l.cloneNode(true)); else $('aboutLogo').textContent = 'ENERCON'; }
   $('pvHelp').classList.toggle('hidden', mode !== 'help'); $('pvHelp').scrollTop = 0; $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
   $('pvAsk').classList.toggle('hidden', mode !== 'ask');
-  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help');
+  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about');
   $('pvInst').classList.toggle('hidden', mode !== 'install');
   $('pvQuit').classList.toggle('hidden', mode !== 'quit');
   $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
@@ -1047,7 +1078,8 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 addEventListener('scroll', closeMenu, {passive:true});
 $('mQuit').onclick = () => { closeMenu(); openPv('quit'); };
 // Copyright: 2026 bis zum aktuellen Jahr des Geräts, frühere Jahre werden ignoriert
-{ const y = new Date().getFullYear(); if (y > 2026) $('cYear').textContent = '2026–' + y; }
+{ const y = new Date().getFullYear(); if (y > 2026) document.querySelectorAll('.cYear').forEach(e => e.textContent = '2026–' + y); }
+$('mAbout').onclick = () => { closeMenu(); openPv('about'); };
 $('mHelp').onclick = () => { closeMenu(); openPv('help'); };
 $('mInstall').onclick = async () => {
   closeMenu();
