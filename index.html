@@ -171,7 +171,6 @@
   .busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0 2px}
   .spin{width:18px;height:18px;border:2.5px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:rot .8s linear infinite}
   @keyframes rot{to{transform:rotate(360deg)}}
-  .legal{text-align:center;font-size:13px;margin:22px 0 0}
   /* ---------- Startbildschirm ---------- */
   body.splashing{overflow:hidden}
   body.splashing header .logo{visibility:hidden}
@@ -501,7 +500,6 @@
     <div id="calList"></div>
    </div>
   </section>
-  <div class="legal"><a class="link" id="pvLink" href="#">Datenschutz &amp; Hinweise</a></div>
 </main>
 
 <nav class="footer hidden" id="footer" aria-label="Ansicht">
@@ -619,7 +617,7 @@
       <h4>Gut zu wissen</h4>
       <ul>
         <li>Die App zeigt nur, was in der Excel steht. Leere Tage bleiben leer. Maßgeblich ist immer der offizielle Schichtplan.</li>
-        <li>Die Excel wird nirgends hochgeladen. Mehr dazu unter <b>„Datenschutz &amp; Hinweise“</b>.</li>
+        <li>Die Excel wird nirgends hochgeladen. Mehr dazu im Menü unter <b>„Über diese App“</b> → <b>„Datenschutz &amp; Hinweise“</b>.</li>
         <li>Die Startanimation lässt sich durch Antippen überspringen. Zoomen ist in der App abgeschaltet.</li>
       </ul>
       </div>
@@ -1234,7 +1232,6 @@ $('pvNo').onclick = () => {
   const iv = setInterval(() => { $('pvCount').textContent = --n; if (n <= 0){ clearInterval(iv); location.reload(); } }, 1000);
 };
 $('pvNow').onclick = () => location.reload();
-$('pvLink').onclick = e => { e.preventDefault(); openPv('info'); };
 $('pvClose').onclick = closePv;
 $('pv').onclick = e => { if (e.target === $('pv') && ['info','quit','install'].includes(pvMode)) closePv(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && ['info','quit','install'].includes(pvMode)) closePv(); });
