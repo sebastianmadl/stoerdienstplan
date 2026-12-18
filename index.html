@@ -138,7 +138,7 @@
   #splash.fly .s-welcome,#splash.fly .s-actions,#splash.leaving .s-welcome,#splash.leaving .s-actions{opacity:0;transition:opacity .25s}
   .s-skip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;font-size:14px;
     opacity:0;transition:opacity .4s;pointer-events:none}
-  #splash.spinning .s-skip{opacity:.7;transition:opacity .6s .8s}
+  #splash.spinning .s-skip{opacity:.7;transition:opacity .5s .4s}
   #splash.instant *{transition:none!important}
   /* ---------- Datenschutz-Hinweis ---------- */
   .pv{position:fixed;inset:0;z-index:200;background:rgba(8,24,28,.5);display:flex;align-items:flex-end;justify-content:center;
@@ -702,14 +702,15 @@ function startSplash(logo){
     }
     requestAnimationFrame(() => {
       sp.classList.add('ready');
-      setTimeout(() => r ? spin(r, svg) : showWelcome(), 450);
+      setTimeout(() => r ? spin(r, svg) : showWelcome(), 300);
     });
   });
 }
 
 function spin(r, svg){
-  // Windrad-Tempo: höchstens 20 Umdrehungen pro Minute (= 120°/s), 2 Umdrehungen, je 1 s sanft anlaufen und auslaufen
-  const VMAX = 20 * 360 / 60, TURNS = 720, RAMP = 1, SPIN = TURNS / VMAX + RAMP, t0 = performance.now(); // SPIN in s
+  // Windrad-Tempo: höchstens 20 Umdrehungen pro Minute (= 120°/s), 1 Umdrehung, je 0,7 s sanft anlaufen und auslaufen.
+  // Zeitplan bis „App starten“ erscheint, zusammen genau 5 s: 0,3 einblenden + 3,7 drehen + 0,1 Pause + 0,75 gleiten + 0,15
+  const VMAX = 20 * 360 / 60, TURNS = 360, RAMP = 0.7, SPIN = TURNS / VMAX + RAMP, t0 = performance.now(); // SPIN in s
   const angle = t => t < RAMP ? VMAX * t * t / (2 * RAMP)
     : t < SPIN - RAMP ? VMAX * (t - RAMP / 2)
     : TURNS - VMAX * (SPIN - t) * (SPIN - t) / (2 * RAMP);
@@ -719,8 +720,8 @@ function spin(r, svg){
     if (done) return; done = true; skipSpin = null; r.restore(); $('splash').classList.remove('spinning');
     const T = skip ? 0 : 750;
     svg.style.transition = `transform ${T}ms cubic-bezier(.65,0,.25,1)`;
-    r.word.forEach(n => { n.style.transition = `opacity ${skip ? 0 : 450}ms ${skip ? 0 : 380}ms`; n.style.opacity = ''; });
-    setTimeout(() => { svg.style.transform = ''; setTimeout(showWelcome, T + (skip ? 0 : 350)); }, skip ? 0 : 250);
+    r.word.forEach(n => { n.style.transition = `opacity ${skip ? 0 : 450}ms ${skip ? 0 : 300}ms`; n.style.opacity = ''; });
+    setTimeout(() => { svg.style.transform = ''; setTimeout(showWelcome, T + (skip ? 0 : 150)); }, skip ? 0 : 100);
   };
   skipSpin = () => finish(true);
   $('splash').classList.add('spinning');
