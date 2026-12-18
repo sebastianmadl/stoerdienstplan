@@ -704,8 +704,11 @@ function startSplash(logo){
 }
 
 function spin(r, svg){
-  const SPIN = 2200, TURNS = 720, t0 = performance.now();
-  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  // Windrad-Tempo: höchstens 20 Umdrehungen pro Minute (= 120°/s), 2 Umdrehungen, je 1 s sanft anlaufen und auslaufen
+  const VMAX = 20 * 360 / 60, TURNS = 720, RAMP = 1, SPIN = TURNS / VMAX + RAMP, t0 = performance.now(); // SPIN in s
+  const angle = t => t < RAMP ? VMAX * t * t / (2 * RAMP)
+    : t < SPIN - RAMP ? VMAX * (t - RAMP / 2)
+    : TURNS - VMAX * (SPIN - t) * (SPIN - t) / (2 * RAMP);
   let done = false;
   // Nach der Drehung: Zeichen gleitet an seinen Platz im Logo, der Schriftzug blendet ein, danach geht es nach oben
   const finish = skip => {
@@ -718,9 +721,9 @@ function spin(r, svg){
   skipSpin = () => finish(true);
   (function frame(now){
     if (done) return;
-    const t = Math.min((now - t0) / SPIN, 1);
-    r.set(ease(t) * TURNS);
-    if (t < 1) requestAnimationFrame(frame); else finish(false);
+    const t = Math.min((now - t0) / 1000, SPIN);
+    r.set(angle(t));
+    if (t < SPIN) requestAnimationFrame(frame); else finish(false);
   })(t0);
 }
 $('splash').onclick = e => { if (skipSpin && !e.target.closest('button')) skipSpin(); };
