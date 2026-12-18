@@ -449,8 +449,17 @@ function endSplash(instant){
 }
 
 function addRotor(svg){
-  const shapes = [...svg.querySelectorAll('path,rect,polygon,circle,ellipse')];
-  const boxes = shapes.map(n => ({n, b:n.getBBox()})).filter(x => x.b.width && x.b.height);
+  const shapes = [...svg.querySelectorAll('path,rect,polygon,polyline,circle,ellipse')].filter(n => !n.closest('defs,mask,clipPath'));
+  // Alles in Root-Koordinaten umrechnen (das Original-SVG kann verschachtelte Gruppen mit transform haben)
+  const rootInv = svg.getCTM().inverse();
+  const toRoot = n => rootInv.multiply(n.getCTM());
+  const rootBox = n => {
+    const bb = n.getBBox(), m = toRoot(n), pts = [[bb.x,bb.y],[bb.x+bb.width,bb.y],[bb.x,bb.y+bb.height],[bb.x+bb.width,bb.y+bb.height]]
+      .map(([x,y]) => [m.a*x + m.c*y + m.e, m.b*x + m.d*y + m.f]);
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    return {x:Math.min(...xs), y:Math.min(...ys), width:Math.max(...xs)-Math.min(...xs), height:Math.max(...ys)-Math.min(...ys)};
+  };
+  const boxes = shapes.map(n => ({n, b:rootBox(n), m:toRoot(n)})).filter(x => x.b.width && x.b.height);
   if (!boxes.length) return null;
   const minX = Math.min(...boxes.map(x => x.b.x)), minY = Math.min(...boxes.map(x => x.b.y));
   const maxY = Math.max(...boxes.map(x => x.b.y + x.b.height)), H = maxY - minY;
@@ -466,7 +475,11 @@ function addRotor(svg){
   // Maske = Quadrat minus Bildzeichen → genau das Y
   const mask = mk('mask', {id:'yMask', maskUnits:'userSpaceOnUse', ...sq});
   mask.append(mk('rect', {...sq, fill:'#fff'}));
-  for (const {n} of icon){ const c = n.cloneNode(true); c.setAttribute('fill','#000'); c.style.fill = '#000'; c.style.stroke = 'none'; mask.append(c); }
+  for (const {n, m} of icon){
+    const c = n.cloneNode(true);
+    c.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
+    c.setAttribute('fill','#000'); c.style.fill = '#000'; c.style.stroke = 'none'; mask.append(c);
+  }
   mask.append(mk('rect', {...sq, fill:'none', stroke:'#000', 'stroke-width': iw * 0.03})); // Maskenkante abdecken → keine Haarlinien
   const clip = mk('clipPath', {id:'sqClip'}); clip.append(mk('rect', sq));
   defs.append(mask, clip);
