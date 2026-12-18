@@ -95,8 +95,8 @@
   .err{color:#b3261e;font-size:14px;margin-top:10px}
   .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
     font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
-  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
-    border-top:1px solid var(--line);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);z-index:5}
+  .footer{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vfix,0px));box-shadow:0 200px 0 #fff;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:12px 16px max(12px,calc(env(safe-area-inset-bottom) - 14px));z-index:5}
   .footer .inner{max-width:640px;margin:0 auto}
   .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
   .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
@@ -599,6 +599,14 @@ $('file').onchange = async e => {
   finally { $('busy').classList.add('hidden'); }
 };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.shifts) show(s); } catch(e){}
+
+/* Als installierte App meldet iOS die Fensterhöhe um die Statusleiste zu kurz. Die fehlende Höhe steht in --vfix,
+   damit die Leiste unten wirklich am Bildschirmrand sitzt. Im Browser und auf anderen Geräten ist der Wert 0. */
+function fixViewport(){
+  const gap = navigator.standalone && innerWidth === screen.width ? screen.height - innerHeight : 0;
+  document.documentElement.style.setProperty('--vfix', (gap > 0 && gap < 80 ? gap : 0) + 'px');
+}
+fixViewport(); addEventListener('resize', fixViewport);
 
 /* ---------- Datenschutz-Zustimmung ---------- */
 const CONSENT_V = '2026-12'; // bei inhaltlicher Änderung der Hinweise hochzählen → alle müssen neu zustimmen
