@@ -286,6 +286,33 @@
   .stbtn svg{flex:none}
   .stbtn.single{pointer-events:none;background:none;padding-left:2px}
   .stbtn.single .chev{display:none}
+  .stmenu{min-width:240px;max-width:calc(100vw - 32px);max-height:60vh;overflow:auto;transform-origin:top left}
+  .stmenu .grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:10px 12px 4px}
+  .stmenu button.on{color:var(--green)}
+  .stmenu button span{flex:1}
+  .stbtn[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  .stbtn .chev{transition:transform .2s}
+  .othst{display:flex;align-items:center;gap:10px;width:100%;font:inherit;font-size:15px;font-weight:700;color:var(--green);background:#f7f9f9;
+    border:0;border-top:1px solid var(--line);padding:13px 18px;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .othst span{flex:1}
+  .othst:active{background:var(--green-light)}
+  .pop{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 14px max(16px,env(safe-area-inset-bottom));
+    background:rgba(8,24,28,.45);opacity:0;transition:opacity .22s}
+  .pop.open{opacity:1}
+  .pop-box{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:100%;display:flex;flex-direction:column;overflow:hidden;
+    box-shadow:0 20px 60px rgba(8,24,28,.35);transform:scale(.94) translateY(8px);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
+  .pop.open .pop-box{transform:none}
+  .pop-h{display:flex;align-items:center;gap:12px;padding:16px 14px 14px 20px;border-bottom:1px solid var(--line)}
+  .pop-h > div{flex:1;min-width:0}
+  .pop-h b{display:block;font-size:18px}
+  .pop-h small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
+  .pop-x{flex:none;width:38px;height:38px;border-radius:50%;border:0;background:#eef0f1;color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .pop-b{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:4px 0 10px}
+  .pop-st h4{display:flex;align-items:center;gap:8px;margin:0;padding:14px 18px 8px;font-size:16px;color:var(--green)}
+  .pop-st + .pop-st{border-top:6px solid #eef0f1}
+  .pop-st .blk:first-of-type{border-top:0}
+  .pop-st .none{padding:0 18px 12px;font-size:14px;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){.pop,.pop-box{transition:none}}
   .stlist{margin:12px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
   .stlist .grp{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f5f7f7;padding:8px 16px}
   .stlist button{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);
@@ -326,6 +353,19 @@
     <span>Menü</span>
   </button>
 </header>
+<div class="menu stmenu hidden" id="stMenu" role="menu" aria-label="Stationsauswahl"></div>
+
+<div class="pop hidden" id="wkPop" role="dialog" aria-modal="true" aria-labelledby="wkTitle">
+  <div class="pop-box">
+    <div class="pop-h">
+      <div><b id="wkTitle">Andere Stationen</b><small id="wkSub"></small></div>
+      <button type="button" class="pop-x" id="wkClose" aria-label="Schließen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pop-b cal" id="wkBody"></div>
+  </div>
+</div>
+
 <div class="menu hidden" id="menu" role="menu">
   <button type="button" role="menuitem" id="mIcs" title="Apple &amp; Samsung Kalender · ganztägige Termine (.ics)">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M12 12.500v5M9.500 15l2.500 2.500 2.500-2.500"/></svg>
@@ -411,7 +451,7 @@
    <div id="viewCal" class="view hidden">
     <div class="calhead">
       <h2>Stördienstkalender</h2>
-      <button type="button" class="stbtn" id="calOther" aria-haspopup="dialog">
+      <button type="button" class="stbtn" id="calOther" aria-haspopup="menu" aria-expanded="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
         <span id="calSum"></span>
         <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -518,6 +558,7 @@
         <li>Die aktuelle Woche ist ausgeklappt, andere Wochen öffnest du durch Antippen.</li>
         <li>Dein eigener Name ist <span class="hx-me">grün hinterlegt</span>.</li>
         <li>Ein Tipp auf den <b>Stationsnamen</b> unter der Überschrift öffnet die Stationsauswahl. Deine eigene Station steht dort ganz oben. Enthält der Plan nur eine Station, gibt es nichts auszuwählen.</li>
+        <li>In einer ausgeklappten Woche zeigt <b>„Andere Stationen“</b> in einem Fenster dieselbe Woche bei allen anderen Servicestationen.</li>
         <li>Die Schichten stehen in der Reihenfolge Früh, Tag, Spät.</li>
         <li>Vergangene Wochen blendest du über den Link über der Liste ein.</li>
       </ul>
@@ -554,10 +595,6 @@
         <li>Zoomen ist in der App abgeschaltet.</li>
         <li>Unter <b>„Über diese App“</b> im Menü steht, wer die App erstellt hat.</li>
       </ul>
-    </div>
-    <div class="pv-body sites hidden" id="pvSites">
-      <h3>Stationsauswahl</h3>
-      <div class="stlist" id="stList"></div>
     </div>
     <div class="about hidden" id="pvAbout">
       <div class="about-top"><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
@@ -833,29 +870,24 @@ $('planView').addEventListener('keydown', e => {
 
 /* ---------- Stördienstkalender: alle Teams einer Servicestation pro Kalenderwoche ---------- */
 let calPast = false, calFor = null;
-function renderCal(){
-  const site = $('calSite').value, me = $('name').value;
-  $('calSum').textContent = site;
-  // Woche → Schicht → Tag → {Uhrzeit, Namen}
-  const weeks = new Map();
+// Station → Woche → Schicht → Tag → {Uhrzeit, Namen}; einmal pro geladenem Plan
+let calIdx = null, calIdxFor = null;
+function calIndex(){
+  if (calIdxFor === DATA) return calIdx;
+  calIdx = new Map();
   for (const [n, date, shift, time, st] of DATA.shifts){
-    if (st !== site) continue;
+    let weeks = calIdx.get(st); if (!weeks) calIdx.set(st, weeks = new Map());
     const d = fromIso(date), w = isoWeek(d), key = `${w.year}-${String(w.week).padStart(2,'0')}`;
-    let wk = weeks.get(key); if (!wk) weeks.set(key, wk = {w, mon:mondayOf(d), shifts:new Map()});
+    let wk = weeks.get(key); if (!wk) weeks.set(key, wk = {key, w, mon:mondayOf(d), shifts:new Map()});
     let sh = wk.shifts.get(shift); if (!sh) wk.shifts.set(shift, sh = new Map());
     let day = sh.get(date); if (!day) sh.set(date, day = {d, time, names:[]});
     day.names.push(n);
   }
-  const all = [...weeks.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(e => e[1]);
-  const upcoming = all.filter(wk => addDays(wk.mon,6) >= today), pastCount = all.length - upcoming.length;
-  $('calPast').classList.toggle('hidden', !pastCount);
-  $('calPast').textContent = calPast ? 'Vergangene Wochen ausblenden' : `Vergangene Wochen anzeigen (${pastCount})`;
-  const shown = calPast ? all : upcoming, thisWeek = isoWeek(today);
-  $('calList').className = 'cal';
-  $('calList').innerHTML = shown.length ? shown.map(({w, mon, shifts}) => {
-    const sun = addDays(mon,6), past = sun < today, now = w.year === thisWeek.year && w.week === thisWeek.week;
-    const teams = new Set();
-    const body = [...shifts.entries()].sort((a,b) => (SHIFT_ORDER.indexOf(a[0])+1 || 9) - (SHIFT_ORDER.indexOf(b[0])+1 || 9) || a[0].localeCompare(b[0],'de'))
+  calIdxFor = DATA; return calIdx;
+}
+// Schichten einer Woche in der Reihenfolge Früh, Tag, Spät; zählt nebenbei die Teams
+function shiftsHtml(shifts, me, teams = new Set()){
+  return [...shifts.entries()].sort((a,b) => (SHIFT_ORDER.indexOf(a[0])+1 || 9) - (SHIFT_ORDER.indexOf(b[0])+1 || 9) || a[0].localeCompare(b[0],'de'))
       .map(([shift, days]) => {
         // aufeinanderfolgende Tage mit gleicher Uhrzeit und demselben Team zusammenfassen
         const parts = [];
@@ -868,12 +900,28 @@ function renderCal(){
           <b>${to > from ? `${WD[from.getUTCDay()]} – ${WD[to.getUTCDay()]}` : `${WD[from.getUTCDay()]} ${fmt(from)}`} · ${esc(time)} Uhr</b>
           <span class="who">${nm.map(n => n === me ? `<span class="me">${esc(n)}</span>` : esc(n)).join(', ')}</span></div>`).join('')}</div></div>`;
       }).join('');
+}
+const PIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
+const GO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
+function renderCal(){
+  const site = $('calSite').value, me = $('name').value, many = DATA.sites.length > 1;
+  $('calSum').textContent = site;
+  const weeks = calIndex().get(site) || new Map();
+  const all = [...weeks.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(e => e[1]);
+  const upcoming = all.filter(wk => addDays(wk.mon,6) >= today), pastCount = all.length - upcoming.length;
+  $('calPast').classList.toggle('hidden', !pastCount);
+  $('calPast').textContent = calPast ? 'Vergangene Wochen ausblenden' : `Vergangene Wochen anzeigen (${pastCount})`;
+  const shown = calPast ? all : upcoming, thisWeek = isoWeek(today);
+  $('calList').className = 'cal';
+  $('calList').innerHTML = shown.length ? shown.map(({key, w, mon, shifts}) => {
+    const sun = addDays(mon,6), past = sun < today, now = w.year === thisWeek.year && w.week === thisWeek.week;
+    const teams = new Set(), body = shiftsHtml(shifts, me, teams);
     return `<div class="card week ${past?'past':''} ${now?'open':''}">
       <div class="week-h" role="button" tabindex="0" aria-expanded="${now}"><div class="kw"><small>KW</small>${w.week}</div>
         <div class="mid"><div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
           <div class="chips">${now ? '<span class="badge">Diese Woche</span>' : `<span class="teams">${teams.size} ${teams.size === 1 ? 'Team' : 'Teams'}</span>`}</div></div>
         <svg class="more" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></div>
-      <div class="det"><div>${body}</div></div>
+      <div class="det"><div>${body}${many ? `<button type="button" class="othst" data-wk="${key}">${PIN}<span>Andere Stationen</span>${GO}</button>` : ''}</div></div>
     </div>`;
   }).join('') : '<div class="card empty">Keine kommenden Dienste im Plan.</div>';
   calFor = DATA;
@@ -892,17 +940,48 @@ function initCal(){
   renderCal();
 }
 const CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
-$('calOther').onclick = () => {
+function closeStMenu(){ $('stMenu').classList.add('hidden'); $('calOther').setAttribute('aria-expanded', 'false'); }
+$('calOther').onclick = e => {
+  e.stopPropagation();
+  if (!$('stMenu').classList.contains('hidden')) return closeStMenu();
   const own = ownSites().filter(x => DATA.sites.includes(x)), rest = DATA.sites.filter(x => !own.includes(x)), cur = $('calSite').value;
-  const row = x => `<button type="button" data-site="${esc(x)}" class="${x === cur ? 'on' : ''}"><span>${esc(x)}</span>${x === cur ? CHECK : ''}</button>`;
-  $('stList').innerHTML = (own.length ? `<div class="grp">${own.length > 1 ? 'Deine Stationen' : 'Deine Station'}</div>${own.map(row).join('')}` : '')
+  const row = x => `<button type="button" role="menuitemradio" aria-checked="${x === cur}" data-site="${esc(x)}" class="${x === cur ? 'on' : ''}">${PIN}<span>${esc(x)}</span>${x === cur ? CHECK : ''}</button>`;
+  $('stMenu').innerHTML = (own.length ? `<div class="grp">${own.length > 1 ? 'Deine Stationen' : 'Deine Station'}</div>${own.map(row).join('')}` : '')
     + (rest.length ? `<div class="grp">${own.length ? 'Andere Servicestationen' : 'Servicestationen'}</div>${rest.map(row).join('')}` : '');
-  openPv('sites');
+  const r = $('calOther').getBoundingClientRect(), m = $('stMenu');
+  m.style.left = Math.max(12, Math.min(r.left, innerWidth - 252)) + 'px'; m.style.right = 'auto'; m.style.top = (r.bottom + 6) + 'px';
+  m.classList.remove('hidden'); $('calOther').setAttribute('aria-expanded', 'true');
 };
-$('stList').onclick = e => {
+$('stMenu').onclick = e => {
   const b = e.target.closest('button[data-site]'); if (!b) return;
-  $('calSite').value = b.dataset.site; closePv(); renderCal(); scrollTo(0, 0);
+  $('calSite').value = b.dataset.site; closeStMenu(); renderCal(); scrollTo(0, 0);
 };
+addEventListener('click', e => { if (!e.target.closest('#stMenu, #calOther')) closeStMenu(); });
+addEventListener('scroll', closeStMenu, {passive:true});
+// Popup: dieselbe Woche bei allen anderen Stationen
+function openWeekPop(key){
+  const cur = $('calSite').value, idx = calIndex(), me = $('name').value;
+  const any = [...idx.values()].map(m => m.get(key)).find(Boolean); if (!any) return;
+  const sun = addDays(any.mon, 6);
+  $('wkTitle').textContent = 'Andere Stationen';
+  $('wkSub').textContent = `KW ${any.w.week} · ${fmt(any.mon)} – ${fmt(sun)}${sun.getUTCFullYear()}`;
+  const own = ownSites(), order = [...own.filter(x => DATA.sites.includes(x)), ...DATA.sites.filter(x => !own.includes(x))]; // eigene Station zuerst
+  $('wkBody').innerHTML = order.filter(x => x !== cur).map(st => {
+    const wk = idx.get(st)?.get(key);
+    return `<div class="pop-st"><h4>${PIN}${esc(st)}</h4>${wk ? shiftsHtml(wk.shifts, me) : '<div class="none">Keine Einträge in dieser Woche.</div>'}</div>`;
+  }).join('');
+  const p = $('wkPop'); p.classList.remove('hidden'); $('wkBody').scrollTop = 0; document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('open')));
+}
+function closeWeekPop(){
+  const p = $('wkPop'); if (p.classList.contains('hidden')) return;
+  p.classList.remove('open'); document.body.style.overflow = '';
+  setTimeout(() => p.classList.add('hidden'), reduce ? 0 : 230);
+}
+$('calList').addEventListener('click', e => { const b = e.target.closest('.othst'); if (b){ e.stopPropagation(); openWeekPop(b.dataset.wk); } });
+$('wkClose').onclick = closeWeekPop;
+$('wkPop').onclick = e => { if (e.target === $('wkPop')) closeWeekPop(); };
+addEventListener('keydown', e => { if (e.key === 'Escape'){ closeWeekPop(); closeStMenu(); } });
 $('calPast').onclick = () => { calPast = !calPast; renderCal(); };
 
 /* ---------- Reiter unten ---------- */
@@ -1057,13 +1136,12 @@ let pvMode = '';
 function openPv(mode){
   pvMode = mode;
   const pv = $('pv');
-  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about' || mode === 'sites');
-  $('pvSites').classList.toggle('hidden', mode !== 'sites'); $('pvSites').scrollTop = 0;
+  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about');
   $('pvAbout').classList.toggle('hidden', mode !== 'about');
   if (mode === 'about'){ const l = $('logo').querySelector('svg'); $('aboutLogo').innerHTML = ''; if (l) $('aboutLogo').appendChild(l.cloneNode(true)); else $('aboutLogo').textContent = 'ENERCON'; }
   $('pvHelp').classList.toggle('hidden', mode !== 'help'); $('pvHelp').scrollTop = 0; $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
   $('pvAsk').classList.toggle('hidden', mode !== 'ask');
-  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about' && mode !== 'sites');
+  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about');
   $('pvInst').classList.toggle('hidden', mode !== 'install');
   $('pvQuit').classList.toggle('hidden', mode !== 'quit');
   $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
