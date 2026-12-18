@@ -118,9 +118,18 @@
   body.splashing header .logo{visibility:hidden}
   /* Während das Logo in die Kopfzeile fliegt, liegt die Kopfzeile durchsichtig über dem Startbildschirm,
      damit Titel und Beenden-Knopf mit dem Logo einblenden und nicht erst danach aufspringen */
-  body.splashing header > :not(.logo){opacity:0}
+  body.splashing header .quit{opacity:0}
   body.flying header{z-index:102;background:transparent}
-  body.flying header > :not(.logo){opacity:1;transition:opacity .4s .3s}
+  body.reveal header .quit{opacity:1;transition:opacity .4s .95s}
+  /* Trennstrich und Titel schieben sich hinter dem Logo hervor: sie fahren von links ein und werden dabei an der
+     rechten Logo-Kante abgeschnitten. --hd = Weg, --ha/--hb = Abstand von Titel/Strich zur Logo-Kante (setzt enterApp) */
+  body.splashing header h1,body.splashing header .sep{transform:translateX(calc(-1 * var(--hd,300px)))}
+  body.splashing header h1{clip-path:inset(0 0 0 calc(var(--hd,300px) - var(--ha,29px)))}
+  body.splashing header .sep{clip-path:inset(0 0 0 calc(var(--hd,300px) - var(--hb,14px)))}
+  body.reveal header h1,body.reveal header .sep{transform:none;
+    transition:transform .65s cubic-bezier(.3,.7,.2,1) .7s,clip-path .65s cubic-bezier(.3,.7,.2,1) .7s}
+  body.reveal header h1{clip-path:inset(0 0 0 calc(-1 * var(--ha,29px)))}
+  body.reveal header .sep{clip-path:inset(0 0 0 calc(-1 * var(--hb,14px)))}
   #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
     transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
   #splash.gone{opacity:0}
@@ -793,7 +802,13 @@ function enterApp(){
   const to = LOGO?.headerSvg.isConnected && $('sLogo').querySelector('svg') && LOGO.headerSvg.getBoundingClientRect();
   if (!to || !to.width){ document.body.classList.remove('splashing'); sp.classList.add('gone'); return setTimeout(done, 380); }
   const from = $('sLogo').getBoundingClientRect();
-  sp.classList.add('fly'); document.body.classList.add('flying');
+  const hd = document.querySelector('header'), h1 = hd.querySelector('h1'), sep = hd.querySelector('.sep');
+  const edge = to.right, m = el => el.getBoundingClientRect().left + parseFloat(hd.style.getPropertyValue('--hd') || 300);
+  const ha = m(h1) - edge, hb = m(sep) - edge;
+  hd.style.setProperty('--ha', ha + 'px'); hd.style.setProperty('--hb', hb + 'px');
+  hd.style.setProperty('--hd', ha + h1.offsetWidth + 'px'); h1.getBoundingClientRect();
+  sp.classList.add('fly'); document.body.classList.add('flying','reveal');
+  setTimeout(() => document.body.classList.remove('reveal'), 1700);
   $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${to.width / from.width})`;
   sp.style.height = document.querySelector('header').offsetHeight + 'px';
   setTimeout(done, 720);
