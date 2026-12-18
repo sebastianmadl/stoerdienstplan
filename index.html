@@ -136,6 +136,9 @@
   #splash.welcome .s-welcome,#splash.welcome .s-actions{opacity:1;transform:none}
   #splash.welcome .s-actions{pointer-events:auto}
   #splash.fly .s-welcome,#splash.fly .s-actions,#splash.leaving .s-welcome,#splash.leaving .s-actions{opacity:0;transition:opacity .25s}
+  .s-skip{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 30px);text-align:center;font-size:14px;
+    opacity:0;transition:opacity .4s;pointer-events:none}
+  #splash.spinning .s-skip{opacity:.7;transition:opacity .6s .8s}
   #splash.instant *{transition:none!important}
   /* ---------- Datenschutz-Hinweis ---------- */
   .pv{position:fixed;inset:0;z-index:200;background:rgba(8,24,28,.5);display:flex;align-items:flex-end;justify-content:center;
@@ -181,6 +184,7 @@
   <div class="s-logo" id="sLogo"></div>
   <div class="s-welcome"><b>Stördienstplan</b><span>Deine Stördienste pro Kalenderwoche – auf Wunsch direkt in deinen Kalender.</span></div>
   <div class="s-actions"><button class="s-start" id="sStart" type="button">App starten</button></div>
+  <div class="s-skip">Zum Überspringen tippen</div>
 </div>
 <header>
   <div class="logo" id="logo"><span class="fallback">ENERCON</span></div>
@@ -712,13 +716,14 @@ function spin(r, svg){
   let done = false;
   // Nach der Drehung: Zeichen gleitet an seinen Platz im Logo, der Schriftzug blendet ein, danach geht es nach oben
   const finish = skip => {
-    if (done) return; done = true; skipSpin = null; r.restore();
+    if (done) return; done = true; skipSpin = null; r.restore(); $('splash').classList.remove('spinning');
     const T = skip ? 0 : 750;
     svg.style.transition = `transform ${T}ms cubic-bezier(.65,0,.25,1)`;
     r.word.forEach(n => { n.style.transition = `opacity ${skip ? 0 : 450}ms ${skip ? 0 : 380}ms`; n.style.opacity = ''; });
     setTimeout(() => { svg.style.transform = ''; setTimeout(showWelcome, T + (skip ? 0 : 350)); }, skip ? 0 : 250);
   };
   skipSpin = () => finish(true);
+  $('splash').classList.add('spinning');
   (function frame(now){
     if (done) return;
     const t = Math.min((now - t0) / 1000, SPIN);
