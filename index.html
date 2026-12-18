@@ -4,12 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stördienstplan – ENERCON</title>
-<meta name="theme-color" content="#1d6f5c">
+<meta name="theme-color" content="#007970">
 <meta name="robots" content="noindex">
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
 <style>
   :root{
-    --green:#1d6f5c; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
+    --green:#007970; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
     --bg:#eef0f0; --card:#fff; --text:#1d2d3e; --muted:#5b6b78; --line:#e1e5e8; --radius:14px;
   }
   *{box-sizing:border-box}
@@ -86,9 +85,20 @@
   .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
   .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
   .hidden{display:none!important}
+  .busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0 2px}
+  .spin{width:18px;height:18px;border:2.5px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:rot .8s linear infinite}
+  @keyframes rot{to{transform:rotate(360deg)}}
+  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);z-index:100;overflow:hidden;
+    transition:height .7s cubic-bezier(.65,0,.25,1),opacity .3s}
+  #splash .s-logo{position:fixed;z-index:101;left:50%;top:50%;width:min(72vw,320px);transform:translate(-50%,-50%);transform-origin:0 0}
+  #splash .s-logo svg{width:100%;height:auto;display:block}
+  #splash.fly .s-logo{transition:transform .7s cubic-bezier(.65,0,.25,1)}
+  #splash.gone{opacity:0}
+  body.splashing header .logo{visibility:hidden}
 </style>
 </head>
-<body>
+<body class="splashing">
+<div id="splash"><div class="s-logo" id="sLogo"></div></div>
 <header>
   <div class="logo" id="logo"><span class="fallback">ENERCON</span></div>
   <div class="sep"></div>
@@ -104,6 +114,7 @@
       <span>Schichtplan.xlsx hochladen</span>
       <input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden>
     </label>
+    <div class="busy hidden" id="busy"><div class="spin"></div>Plan wird gelesen …</div>
     <div class="err hidden" id="err"></div>
     <div class="privacy">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6b78" stroke-width="2" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
@@ -364,15 +375,32 @@ $('hits').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.d
 $('name').onchange = () => pick($('name').value);
 $('pastToggle').onclick = () => { showPast = !showPast; render(); };
 $('reload').onclick = e => { e.preventDefault(); $('file').value = ''; $('planView').classList.add('hidden'); $('loadView').classList.remove('hidden'); $('footer').classList.add('hidden'); };
+// SheetJS (schlanke Version) erst laden, wenn wirklich eine Excel gewählt wird
+let xlsxP = null;
+function loadXLSX(){
+  return xlsxP ??= new Promise((ok, fail) => {
+    if (window.XLSX) return ok();
+    const sc = document.createElement('script');
+    sc.src = 'https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.mini.min.js';
+    sc.onload = ok; sc.onerror = () => { xlsxP = null; fail(new Error('Excel-Bibliothek konnte nicht geladen werden. Internet prüfen.')); };
+    document.head.appendChild(sc);
+  });
+}
+$('file').onclick = () => loadXLSX().catch(() => {}); // schon beim Antippen vorladen
 $('file').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   $('err').classList.add('hidden');
   try {
-    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    $('busy').classList.remove('hidden');
+    const [buf] = await Promise.all([f.arrayBuffer(), loadXLSX()]);
+    await new Promise(r => setTimeout(r, 30)); // Spinner zeichnen lassen
+    const wb = XLSX.read(buf, {type:'array', dense:true, cellFormula:false, cellHTML:false,
+      cellText:false, cellStyles:false, cellNF:false});
     const data = parseWorkbook(wb);
     try { localStorage.setItem(STORE, JSON.stringify(data)); } catch(e){}
     show(data);
   } catch(err){ $('err').textContent = err.message || 'Datei konnte nicht gelesen werden.'; $('err').classList.remove('hidden'); }
+  finally { $('busy').classList.add('hidden'); }
 };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.shifts) show(s); } catch(e){}
 
@@ -397,8 +425,84 @@ fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg
     if (!el.getAttribute('fill')) el.setAttribute('fill','#fff');
     el.removeAttribute('width'); el.removeAttribute('height');
     el.setAttribute('aria-label','ENERCON');
-    $('logo').replaceChildren(document.importNode(el, true));
-  }).catch(() => {});
+    const headerSvg = document.importNode(el, true);
+    $('logo').replaceChildren(headerSvg);
+    runSplash(document.importNode(el, true), headerSvg);
+  }).catch(() => endSplash());
+
+/* ---------- Ladeanimation: Logo mittig, Y-Rotor dreht sich, dann fliegt alles in den Header ---------- */
+const NS = 'http://www.w3.org/2000/svg';
+let splashOver = false;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seen = false; try { seen = sessionStorage.getItem('sd_splash') === '1'; } catch(e){}
+if (seen || reduce) endSplash(true);
+setTimeout(() => { if (!document.querySelector('#sLogo svg')) endSplash(); }, 1500); // Logo kommt nicht → weiter
+$('splash').onclick = () => endSplash();
+
+function endSplash(instant){
+  if (splashOver) return; splashOver = true;
+  try { sessionStorage.setItem('sd_splash','1'); } catch(e){}
+  document.body.classList.remove('splashing');
+  const sp = $('splash');
+  if (instant) return sp.remove();
+  sp.classList.add('gone'); setTimeout(() => sp.remove(), 350);
+}
+
+function addRotor(svg){
+  const shapes = [...svg.querySelectorAll('path,rect,polygon,circle,ellipse')];
+  const boxes = shapes.map(n => ({n, b:n.getBBox()})).filter(x => x.b.width && x.b.height);
+  if (!boxes.length) return null;
+  const minX = Math.min(...boxes.map(x => x.b.x)), minY = Math.min(...boxes.map(x => x.b.y));
+  const maxY = Math.max(...boxes.map(x => x.b.y + x.b.height)), H = maxY - minY;
+  // Bildzeichen = alles im quadratischen Bereich ganz links
+  const icon = boxes.filter(x => x.b.x + x.b.width <= minX + H * 1.15);
+  if (!icon.length) return null;
+  const ix = Math.min(...icon.map(x => x.b.x)), iy = Math.min(...icon.map(x => x.b.y));
+  const iw = Math.max(...icon.map(x => x.b.x + x.b.width)) - ix, ih = Math.max(...icon.map(x => x.b.y + x.b.height)) - iy;
+  if (Math.abs(iw - ih) > ih * 0.25) return null; // kein Quadrat erkannt → keine Rotor-Animation
+  const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+  const sq = {x:ix, y:iy, width:iw, height:ih};
+  const defs = mk('defs', {});
+  // Maske = Quadrat minus Bildzeichen → genau das Y
+  const mask = mk('mask', {id:'yMask', maskUnits:'userSpaceOnUse', ...sq});
+  mask.append(mk('rect', {...sq, fill:'#fff'}));
+  for (const {n} of icon){ const c = n.cloneNode(true); c.setAttribute('fill','#000'); c.style.fill = '#000'; c.style.stroke = 'none'; mask.append(c); }
+  mask.append(mk('rect', {...sq, fill:'none', stroke:'#000', 'stroke-width': iw * 0.03})); // Maskenkante abdecken → keine Haarlinien
+  const clip = mk('clipPath', {id:'sqClip'}); clip.append(mk('rect', sq));
+  defs.append(mask, clip);
+  const hx = ix + iw / 2, hy = iy + ih * 0.40; // Nabe
+  const rotor = mk('g', {});
+  rotor.append(mk('rect', {...sq, fill:getComputedStyle(document.documentElement).getPropertyValue('--green').trim(), mask:'url(#yMask)'}));
+  const wrap = mk('g', {'clip-path':'url(#sqClip)'});
+  wrap.append(mk('rect', {...sq, fill:'#fff'}), rotor); // weißes Quadrat schließt das Original-Y, Rotor drüber
+  svg.prepend(defs); svg.append(wrap);
+  icon.forEach(({n}) => n.style.visibility = 'hidden'); // Original-Zeichen solange ausblenden → keine Haarlinien
+  return {rotor, hx, hy, wrap, icon};
+}
+
+function runSplash(svg, headerSvg){
+  if (splashOver) return;
+  $('sLogo').replaceChildren(svg);
+  const r = addRotor(svg);
+  const SPIN = r ? 1300 : 500, t0 = performance.now();
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  (function frame(now){
+    const t = Math.min((now - t0) / SPIN, 1);
+    if (r) r.rotor.setAttribute('transform', `rotate(${ease(t) * 360} ${r.hx} ${r.hy})`);
+    if (t < 1) return requestAnimationFrame(frame);
+    if (r){ r.icon.forEach(({n}) => n.style.visibility = ''); r.wrap.remove(); } // nach voller Umdrehung deckungsgleich mit dem Original
+    fly();
+  })(t0);
+  function fly(){
+    const sp = $('splash'), from = $('sLogo').getBoundingClientRect(), to = headerSvg.getBoundingClientRect();
+    if (!to.width) return endSplash();
+    const sc = to.width / from.width;
+    sp.classList.add('fly');
+    $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${sc})`;
+    sp.style.height = document.querySelector('header').offsetHeight + 'px';
+    setTimeout(() => { document.body.classList.remove('splashing'); endSplash(true); }, 720);
+  }
+}
 </script>
 </body>
 </html>
