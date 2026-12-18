@@ -75,8 +75,23 @@
   .week.past .kw{background:#eef0f1;color:#8a97a1}
   .week-h .range{font-weight:600;font-size:15px}
   .week-h .badge{margin-left:auto}
-  .row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--line)}
-  .row:first-of-type{border-top:0}
+  .blk{border-top:1px solid var(--line)}
+  .blk:first-of-type{border-top:0}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 18px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .row:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:-3px}
+  .row .more{flex:none;color:var(--green);transition:transform .25s}
+  .blk.open .row .more{fill:var(--green);stroke:#fff}
+  .blk.open .row .more circle{stroke:var(--green)}
+  .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
+  .blk.open .det{grid-template-rows:1fr}
+  .det > div{overflow:hidden;min-height:0}
+  .det-in{padding:2px 18px 12px 76px}
+  .dday{display:grid;grid-template-columns:auto 1fr;column-gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+  .dday b{font-weight:600;white-space:nowrap}
+  .dday span{color:var(--text);text-align:right;white-space:nowrap}
+  .dday small{grid-column:1 / -1;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
+  @media (max-width:389px){.det-in{padding-left:18px}}
+  @media (prefers-reduced-motion: reduce){.det{transition:none}}
   .shift{font-size:12px;font-weight:700;padding:5px 0;border-radius:6px;width:46px;text-align:center;flex:none}
   .s-Früh{background:#fff2d6;color:#8a5a00}
   .s-Spät{background:#e3e8fb;color:#33428a}
@@ -118,18 +133,15 @@
   body.splashing header .logo{visibility:hidden}
   /* Während das Logo in die Kopfzeile fliegt, liegt die Kopfzeile durchsichtig über dem Startbildschirm,
      damit Titel und Beenden-Knopf mit dem Logo einblenden und nicht erst danach aufspringen */
-  body.splashing header .quit{opacity:0}
+  body.splashing header .quit,body.splashing header .sep{opacity:0}
   body.flying header{z-index:102;background:transparent}
   body.reveal header .quit{opacity:1;transition:opacity .4s .95s}
-  /* Trennstrich und Titel schieben sich hinter dem Logo hervor: sie fahren von links ein und werden dabei an der
-     rechten Logo-Kante abgeschnitten. --hd = Weg, --ha/--hb = Abstand von Titel/Strich zur Logo-Kante (setzt enterApp) */
-  body.splashing header h1,body.splashing header .sep{transform:translateX(calc(-1 * var(--hd,300px)))}
-  body.splashing header h1{clip-path:inset(0 0 0 calc(var(--hd,300px) - var(--ha,29px)))}
-  body.splashing header .sep{clip-path:inset(0 0 0 calc(var(--hd,300px) - var(--hb,14px)))}
-  body.reveal header h1,body.reveal header .sep{transform:none;
+  body.reveal header .sep{opacity:1;transition:opacity .35s .35s}
+  /* Der Trennstrich steht schon, der Titel schiebt sich dahinter hervor: er fährt von links ein und wird dabei
+     am Strich abgeschnitten. --hd = Weg, --ha = Abstand des Titels zum Strich (setzt enterApp) */
+  body.splashing header h1{transform:translateX(calc(-1 * var(--hd,300px)));clip-path:inset(0 0 0 calc(var(--hd,300px) - var(--ha,14px)))}
+  body.reveal header h1{transform:none;clip-path:inset(0 0 0 calc(-1 * var(--ha,14px)));
     transition:transform .65s cubic-bezier(.3,.7,.2,1) .7s,clip-path .65s cubic-bezier(.3,.7,.2,1) .7s}
-  body.reveal header h1{clip-path:inset(0 0 0 calc(-1 * var(--ha,29px)))}
-  body.reveal header .sep{clip-path:inset(0 0 0 calc(-1 * var(--hb,14px)))}
   #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
     transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
   #splash.gone{opacity:0}
@@ -428,10 +440,10 @@ function blocksFor(name){
     // Uhrzeit darf sich innerhalb des Blocks ändern (z. B. Früh am Wochenende 07:00 statt 06:00)
     if (last && last.shift === shift && last.site === site
         && iso(addDays(last.end,1)) === date && isoWeek(last.start).week === isoWeek(d).week){
-      last.end = d; last.days++;
+      last.end = d; last.days++; last.list.push({d, time});
       const seg = last.segs[last.segs.length-1];
       if (seg.time === time) seg.to = d; else last.segs.push({from:d, to:d, time});
-    } else out.push({start:d, end:d, shift, site, days:1, segs:[{from:d, to:d, time}]});
+    } else out.push({start:d, end:d, shift, site, days:1, segs:[{from:d, to:d, time}], list:[{d, time}]});
   }
   for (const b of out) b.time = timeLabel(b);
   return out;
@@ -439,6 +451,23 @@ function blocksFor(name){
 function timeLabel(b){
   if (b.segs.length === 1) return b.segs[0].time + ' Uhr';
   return b.segs.map(s => `${WD[s.from.getUTCDay()]}${s.to > s.from ? '–'+WD[s.to.getUTCDay()] : ''} ${s.time}`).join(' · ') + ' Uhr';
+}
+
+// Wer ist am selben Tag in derselben Schicht und Station eingetragen? (nur aus der Excel, nichts ergänzt)
+let MATES = null, MATES_OF = null;
+function matesOn(date, shift, site, self){
+  if (MATES_OF !== DATA){
+    MATES = new Map(); MATES_OF = DATA;
+    for (const [n, dt, sh, , st] of DATA.shifts){ const k = dt + '|' + sh + '|' + st; (MATES.get(k) || MATES.set(k, []).get(k)).push(n); }
+  }
+  return (MATES.get(date + '|' + shift + '|' + site) || []).filter(n => n !== self).sort((a,b) => a.localeCompare(b, 'de'));
+}
+function detailHtml(b, self){
+  return b.list.map(({d, time}) => {
+    const m = matesOn(iso(d), b.shift, b.site, self);
+    return `<div class="dday"><b>${WD[d.getUTCDay()]} ${fmt(d)}</b><span>${esc(time)} Uhr</span>
+      <small>${m.length ? 'mit ' + m.map(esc).join(', ') : 'kein Kollege eingetragen'}</small></div>`;
+  }).join('');
 }
 
 function dayLabel(b){
@@ -486,16 +515,23 @@ function render(){
       <div class="week-h"><div class="kw"><small>KW</small>${w.week}</div>
         <div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
         ${now ? '<span class="badge">Diese Woche</span>' : ''}</div>
-      ${items.map(b => `<div class="row">
+      ${items.map(b => `<div class="blk"><div class="row" role="button" tabindex="0" aria-expanded="false">
         <span class="shift s-${['Früh','Spät','Tag'].includes(b.shift) ? b.shift : 'other'}">${esc(b.shift)}</span>
         <div class="info"><div class="days">${dayLabel(b)}</div>
           <div class="sub">${esc(b.time)} · ${esc(b.site)}</div></div>
         ${IS_ANDROID ? `<a class="gcal" href="${gcalUrl(b)}" target="_blank" rel="noopener" title="In Google Kalender">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></a>` : ''}
-      </div>`).join('')}
+        <svg class="more" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg>
+      </div><div class="det"><div><div class="det-in">${detailHtml(b, name)}</div></div></div></div>`).join('')}
     </div>`;
   }).join('') : '<div class="card empty">Keine kommenden Dienste im Plan.</div>';
 }
+// Dienst antippen: Tage, Uhrzeiten und eingetragene Kollegen aus- und einklappen
+function toggleRow(row){ const open = row.parentNode.classList.toggle('open'); row.setAttribute('aria-expanded', open); }
+$('list').addEventListener('click', e => { const row = e.target.closest('.row'); if (row && !e.target.closest('a')) toggleRow(row); });
+$('list').addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('row')){ e.preventDefault(); toggleRow(e.target); }
+});
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- ICS-Export ---------- */
@@ -803,9 +839,8 @@ function enterApp(){
   if (!to || !to.width){ document.body.classList.remove('splashing'); sp.classList.add('gone'); return setTimeout(done, 380); }
   const from = $('sLogo').getBoundingClientRect();
   const hd = document.querySelector('header'), h1 = hd.querySelector('h1'), sep = hd.querySelector('.sep');
-  const edge = to.right, m = el => el.getBoundingClientRect().left + parseFloat(hd.style.getPropertyValue('--hd') || 300);
-  const ha = m(h1) - edge, hb = m(sep) - edge;
-  hd.style.setProperty('--ha', ha + 'px'); hd.style.setProperty('--hb', hb + 'px');
+  const ha = h1.getBoundingClientRect().left + parseFloat(hd.style.getPropertyValue('--hd') || 300) - sep.getBoundingClientRect().right;
+  hd.style.setProperty('--ha', ha + 'px');
   hd.style.setProperty('--hd', ha + h1.offsetWidth + 'px'); h1.getBoundingClientRect();
   sp.classList.add('fly'); document.body.classList.add('flying','reveal');
   setTimeout(() => document.body.classList.remove('reveal'), 1700);
