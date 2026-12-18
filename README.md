@@ -14,7 +14,7 @@ Web-App zum Anzeigen der eigenen Stördienste aus dem Schichtplan und Eintragen 
    - Samsung: Datei mit dem Samsung Kalender öffnen
    - Google Kalender (Android): einzelne Dienste über **+** eintragen
 
-Die Excel wird nur lokal im Browser gelesen und nirgends hochgeladen. Plan und Name werden im Browser gespeichert, beim nächsten Öffnen muss man nichts neu laden. Unter **Datenschutz & Hinweise** lassen sich die Hinweise nachlesen. **Beenden** oben rechts löscht alle lokal gespeicherten Daten inklusive Zustimmung.
+Die Excel wird nur lokal im Browser gelesen und nirgends hochgeladen. Plan und Name werden im Browser gespeichert, beim nächsten Öffnen muss man nichts neu laden. Unter **Datenschutz & Hinweise** lassen sich die Hinweise nachlesen. Im Menü oben rechts löscht **Daten löschen** alle lokal gespeicherten Daten inklusive Zustimmung, **App installieren** legt die App auf den Startbildschirm.
 
 ## Als App auf den Startbildschirm
 
