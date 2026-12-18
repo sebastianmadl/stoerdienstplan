@@ -228,7 +228,8 @@
   #splash .s-logo .fallback{display:block;text-align:center;font-weight:700;font-size:40px;letter-spacing:1px}
   #splash.ready .s-logo{opacity:1}
   #splash.welcome .s-logo{top:34%}
-  #splash.fly .s-logo{transition:top .8s cubic-bezier(.65,0,.25,1),transform .7s cubic-bezier(.65,0,.25,1)}
+  #splash.fly{transition:opacity .35s}
+  #splash.fly .s-logo{transition:none;will-change:transform}
   .s-welcome{position:fixed;left:24px;right:24px;top:calc(34% + 44px);max-width:420px;margin:0 auto;text-align:center;opacity:0;transform:translateY(14px);
     transition:opacity .5s .35s,transform .5s .35s;pointer-events:none}
   .s-welcome > b{display:inline-block;font-size:24px;font-weight:600;letter-spacing:.2px;padding:12px 18px 0;border-top:1.5px solid rgba(255,255,255,.55)}
@@ -1538,9 +1539,31 @@ function enterApp(){
   hd.style.setProperty('--hd', ha + h1.offsetWidth + 'px'); h1.getBoundingClientRect();
   sp.classList.add('fly'); document.body.classList.add('flying','reveal');
   setTimeout(() => document.body.classList.remove('reveal'), 1700);
-  $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${to.width / from.width})`;
-  sp.style.height = document.querySelector('header').offsetHeight + 'px';
-  setTimeout(done, 720);
+  // Logo und grüne Fläche aus einer Zeitachse: die Unterkante rückt zuerst unter das Logo nach
+  // und zieht dann mit festem Abstand mit, bis sie genau an der Kopfzeile ankommt
+  const lg = $('sLogo'), dx = to.left - from.left, dy = to.top - from.top, sc = to.width / from.width;
+  const full = sp.getBoundingClientRect().height, head = hd.offsetHeight;
+  const GAP = 36, endGap = head - to.bottom, D = 820, LEAD = 0.42, t0 = performance.now();
+  const ease = bezier(.65, 0, .25, 1), lead = t => t >= 1 ? 1 : t * t * (3 - 2 * t);
+  const frame = now => {
+    const t = Math.min((now - t0) / D, 1), p = ease(t);
+    lg.style.transform = `translate(${dx * p - from.width / 2}px, ${dy * p - from.height / 2}px) scale(${1 + (sc - 1) * p})`;
+    const bottom = from.top + dy * p + from.height * (1 + (sc - 1) * p);  // Unterkante des Logos jetzt
+    const follow = bottom + GAP + (endGap - GAP) * p;                    // gewünschte Kante darunter
+    const q = lead(Math.min(t / LEAD, 1));
+    sp.style.height = Math.max(head, full + (follow - full) * q) + 'px';
+    if (t < 1) requestAnimationFrame(frame); else { sp.style.height = head + 'px'; done(); }
+  };
+  requestAnimationFrame(frame);
+}
+// CSS-artige Kurve cubic-bezier(x1,y1,x2,y2) als Funktion t → Fortschritt
+function bezier(x1, y1, x2, y2){
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const X = u => ((ax * u + bx) * u + cx) * u, Y = u => ((ay * u + by) * u + cy) * u, dX = u => (3 * ax * u + 2 * bx) * u + cx;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let u = x;
+    for (let i = 0; i < 8; i++){ const e = X(u) - x, d = dX(u); if (Math.abs(e) < 1e-5 || !d) break; u -= e / d; }
+    let lo = 0, hi = 1; if (Math.abs(X(u) - x) > 1e-4) for (let i = 0; i < 30; i++){ u = (lo + hi) / 2; if (X(u) < x) lo = u; else hi = u; }
+    return Y(u); };
 }
 
 /* ---------- Rotor: nur das Y im Quadrat dreht sich ----------
