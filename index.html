@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Stördienstplan – ENERCON</title>
+<meta name="theme-color" content="#1d6f5c">
+<meta name="robots" content="noindex">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<style>
+  :root{
+    --green:#1d6f5c; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
+    --bg:#eef0f0; --card:#fff; --text:#1d2d3e; --muted:#5b6b78; --line:#e1e5e8; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;padding-bottom:150px}
+  header{background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;
+    padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;position:sticky;top:0;z-index:5}
+  .logo{height:22px;display:flex;align-items:center}
+  .logo svg{height:22px;width:auto;display:block}
+  .logo .fallback{font-weight:700;font-size:21px;letter-spacing:.3px}
+  .sep{width:1px;height:28px;background:rgba(255,255,255,.55)}
+  header h1{font-size:17px;font-weight:600;margin:0}
+  main{max-width:640px;margin:0 auto;padding:22px 16px}
+  h2{font-size:20px;margin:4px 4px 14px;font-weight:700}
+  .card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.05)}
+  .card.active{box-shadow:0 0 0 2px var(--green)}
+  .label{font-size:14px;color:var(--muted);margin-bottom:8px}
+  select{width:100%;font:inherit;font-size:17px;padding:12px 40px 12px 14px;border:1px solid #b9c2c9;
+    border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%235b6b78' stroke-width='2' fill='none'/%3E%3C/svg%3E") no-repeat right 14px center;
+    -webkit-appearance:none;appearance:none;color:var(--text)}
+  .search{position:relative;margin-bottom:8px}
+  .search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%)}
+  .search input{width:100%;font:inherit;font-size:17px;padding:12px 14px 12px 38px;border:1px solid #b9c2c9;border-radius:8px;
+    -webkit-appearance:none;appearance:none;background:#fff;color:var(--text)}
+  .search input:focus,select:focus{outline:2px solid var(--green);outline-offset:-1px}
+  .hits{border:1px solid var(--line);border-radius:8px;margin-bottom:8px;overflow:hidden}
+  .hits button{display:flex;justify-content:space-between;width:100%;text-align:left;font:inherit;font-size:16px;padding:11px 14px;
+    border:0;border-top:1px solid var(--line);background:#fff;color:var(--text);cursor:pointer}
+  .hits button:first-child{border-top:0}
+  .hits button small{color:var(--muted);font-size:13px}
+  .hits .none{padding:11px 14px;color:var(--muted);font-size:14px}
+  .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+  .meta a,.link{color:var(--green);text-decoration:none;font-weight:600;cursor:pointer}
+  .stats{display:flex;gap:10px;margin-bottom:14px}
+  .stat{flex:1;background:var(--card);border-radius:var(--radius);padding:14px 16px;
+    box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.05)}
+  .stat b{display:block;font-size:24px;color:var(--green)}
+  .stat span{font-size:13px;color:var(--muted)}
+  .week{padding:0;overflow:hidden}
+  .week-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#f7f9f9;border-bottom:1px solid var(--line)}
+  .kw{min-width:50px;height:42px;border-radius:10px;background:var(--green-light);color:var(--green);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;line-height:1.05}
+  .kw small{font-size:10px;font-weight:600;opacity:.8}
+  .week.past .kw{background:#eef0f1;color:#8a97a1}
+  .week-h .range{font-weight:600;font-size:15px}
+  .week-h .badge{margin-left:auto}
+  .row{display:flex;align-items:center;gap:12px;padding:11px 18px;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .shift{font-size:12px;font-weight:700;padding:5px 0;border-radius:6px;width:46px;text-align:center;flex:none}
+  .s-Früh{background:#fff2d6;color:#8a5a00}
+  .s-Spät{background:#e3e8fb;color:#33428a}
+  .s-Tag{background:var(--green-light);color:var(--green)}
+  .s-other{background:#eef0f1;color:#5b6b78}
+  .row .info{flex:1;min-width:0}
+  .row .days{font-weight:600;font-size:15px}
+  .row .sub{font-size:13px;color:var(--muted);margin-top:2px}
+  .gcal{flex:none;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    color:var(--green);background:var(--green-light)}
+  .badge{font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--green);color:#fff}
+  .toggle{display:block;text-align:center;margin:4px 0 14px;font-size:14px}
+  .empty{text-align:center;padding:30px 10px;color:var(--muted)}
+  .empty svg{margin-bottom:10px}
+  .drop{display:block;cursor:pointer;border:2px dashed #b9c2c9;padding:28px 16px;text-align:center;background:#fafbfb}
+  .drop b{display:block;font-size:16px;margin:8px 0 4px}
+  .drop span{font-size:13px;color:var(--muted)}
+  .err{color:#b3261e;font-size:14px;margin-top:10px}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
+    font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
+  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);z-index:5}
+  .footer .inner{max-width:640px;margin:0 auto}
+  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" id="logo"><span class="fallback">ENERCON</span></div>
+  <div class="sep"></div>
+  <h1>Stördienstplan</h1>
+</header>
+
+<main>
+  <section id="loadView">
+    <h2>Stördienstplan laden</h2>
+    <label class="card drop">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--green)"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13l2 2 4-4"/></svg>
+      <b>Excel-Datei auswählen</b>
+      <span>Schichtplan .xlsx aus der E-Mail öffnen</span>
+      <input type="file" id="file" accept=".xlsx,.xlsm,.xls" hidden>
+    </label>
+    <div class="err hidden" id="err"></div>
+    <div class="privacy">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6b78" stroke-width="2" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      Die Datei wird nur lokal auf deinem Gerät gelesen und nirgends hochgeladen.
+    </div>
+  </section>
+
+  <section id="planView" class="hidden">
+    <h2>Mein Stördienst</h2>
+    <div class="card active">
+      <div class="label">Servicestation <span style="opacity:.7">(optional)</span></div>
+      <select id="site"><option value="">Alle Servicestationen</option></select>
+      <div class="label" style="margin-top:14px">Mitarbeiter</div>
+      <div class="search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5b6b78" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input type="search" id="q" placeholder="Name suchen …" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div id="hits" class="hits hidden"></div>
+      <select id="name"><option value="">Name auswählen …</option></select>
+      <div class="meta"><span id="source"></span><a href="#" id="reload">Andere Datei</a></div>
+    </div>
+
+    <div id="result" class="hidden">
+      <div class="stats">
+        <div class="stat"><b id="count">0</b><span>Diensttage ab heute</span></div>
+        <div class="stat"><b id="next">–</b><span>Nächster Dienst</span></div>
+      </div>
+      <a class="toggle link" id="pastToggle"></a>
+      <div id="list"></div>
+    </div>
+
+    <div id="noSel" class="card empty">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9aa6af" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <div>Wähle deinen Namen, um deine Dienste pro Kalenderwoche zu sehen.</div>
+    </div>
+  </section>
+</main>
+
+<div class="footer hidden" id="footer">
+  <div class="inner">
+    <button class="btn" id="ics">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>
+      <span id="icsLabel">In Kalender eintragen</span>
+    </button>
+    <div class="hint" id="hint">Apple &amp; Samsung Kalender · ganztägige Termine (.ics)</div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const STORE = 'sd_plan_v1';
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+let DATA = null, showPast = false;
+
+/* ---------- Datum-Helfer (alles in UTC, damit keine Zeitzonen-Verschiebung) ---------- */
+const D = (y,m,d) => new Date(Date.UTC(y,m-1,d));
+const addDays = (d,n) => { const x = new Date(d); x.setUTCDate(x.getUTCDate()+n); return x; };
+const iso = d => d.toISOString().slice(0,10);
+const ymd = d => iso(d).replace(/-/g,'');
+const fromIso = s => { const [y,m,d] = s.split('-').map(Number); return D(y,m,d); };
+const fmt = d => String(d.getUTCDate()).padStart(2,'0')+'.'+String(d.getUTCMonth()+1).padStart(2,'0')+'.';
+const WD = ['So','Mo','Di','Mi','Do','Fr','Sa'];
+function isoWeek(d){
+  const t = new Date(d); const day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  const y = t.getUTCFullYear();
+  return {year:y, week:Math.ceil(((t - Date.UTC(y,0,1)) / 864e5 + 1) / 7)};
+}
+const mondayOf = d => addDays(d, -((d.getUTCDay()||7)-1));
+const today = (() => { const n = new Date(); return D(n.getFullYear(), n.getMonth()+1, n.getDate()); })();
+
+/* ---------- Excel einlesen ---------- */
+function parseWorkbook(wb){
+  const shifts = []; const sites = [];
+  for (const sheetName of wb.SheetNames){
+    const ws = wb.Sheets[sheetName];
+    if (wb.Workbook?.Sheets?.find(s => s.name === sheetName)?.Hidden) continue;
+    const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
+    const hi = rows.findIndex(r => r && r.some(c => c === 'Datum') && r.some(c => c === 'Schicht'));
+    if (hi < 0) continue;
+    const h = rows[hi].map(c => typeof c === 'string' ? c.replace(/\s+/g,' ').trim() : c);
+    const col = n => h.indexOf(n);
+    const cDate = col('Datum'), cShift = col('Schicht'), cTime = col('Uhrzeit');
+    const cNames = h.map((v,i) => /^Name \d$/.test(v) ? i : -1).filter(i => i >= 0);
+    if (!cNames.length) continue;
+    const site = (rows.slice(0,hi).flat().find(v => typeof v === 'string' && v.trim()) || sheetName).trim();
+    const label = site.charAt(0) + site.slice(1).toLowerCase();
+    sites.push(label);
+    for (const r of rows.slice(hi+1)){
+      const v = r[cDate];
+      if (typeof v !== 'number') continue;
+      const p = XLSX.SSF.parse_date_code(v);
+      const date = iso(D(p.y,p.m,p.d));
+      const shift = String(r[cShift] ?? '').trim();
+      const time = String(r[cTime] ?? '').replace(/\s*Uhr$/,'').replace(/\s*-\s*/,'–').trim();
+      for (const c of cNames){
+        const n = r[c];
+        if (typeof n === 'string' && n.trim() && n.trim() !== 'Name auswählen')
+          shifts.push([n.trim().replace(/\s+/g,' '), date, shift, time, label]);
+      }
+    }
+  }
+  if (!shifts.length) throw new Error('Keine Schichten gefunden. Ist das der richtige Schichtplan?');
+  const names = [...new Set(shifts.map(s => s[0]))].sort((a,b) => a.localeCompare(b,'de'));
+  return {shifts, names, sites, loaded: new Date().toISOString()};
+}
+
+/* ---------- Blöcke bilden: gleiche Schicht an aufeinanderfolgenden Tagen in derselben KW ---------- */
+function blocksFor(name){
+  const own = DATA.shifts.filter(s => s[0] === name).sort((a,b) => a[1].localeCompare(b[1]) || a[2].localeCompare(b[2]));
+  const out = [];
+  for (const [,date,shift,time,site] of own){
+    const d = fromIso(date);
+    const last = out[out.length-1];
+    if (last && last.shift === shift && last.time === time && last.site === site
+        && iso(addDays(last.end,1)) === date && isoWeek(last.start).week === isoWeek(d).week){
+      last.end = d; last.days++;
+    } else out.push({start:d, end:d, shift, time, site, days:1});
+  }
+  return out;
+}
+
+function dayLabel(b){
+  if (b.days === 1) return `${WD[b.start.getUTCDay()]} ${fmt(b.start)}`;
+  return `${WD[b.start.getUTCDay()]} – ${WD[b.end.getUTCDay()]} · ${fmt(b.start)} – ${fmt(b.end)}`;
+}
+
+function gcalUrl(b){
+  const p = new URLSearchParams({action:'TEMPLATE', text:`${b.shift} · ${b.site}`,
+    dates:`${ymd(b.start)}/${ymd(addDays(b.end,1))}`, details:`Stördienst ${b.shift} ${b.time} Uhr, Standort ${b.site}`});
+  return 'https://calendar.google.com/calendar/render?' + p;
+}
+
+/* ---------- Anzeige ---------- */
+function render(){
+  const name = $('name').value;
+  $('result').classList.toggle('hidden', !name);
+  $('noSel').classList.toggle('hidden', !!name);
+  $('footer').classList.toggle('hidden', !name);
+  if (!name) return;
+
+  const blocks = blocksFor(name);
+  const future = blocks.filter(b => b.end >= today);
+  $('count').textContent = future.reduce((n,b) => n + Math.round((Math.min(b.end,Infinity) - Math.max(b.start,today))/864e5) + 1, 0);
+  const nx = future[0];
+  $('next').textContent = nx ? `KW ${isoWeek(nx.start).week}` : '–';
+  const pastCount = blocks.length - future.length;
+  $('pastToggle').classList.toggle('hidden', !pastCount);
+  $('pastToggle').textContent = showPast ? 'Vergangene Dienste ausblenden' : `Vergangene Dienste anzeigen (${pastCount})`;
+
+  const shown = showPast ? blocks : future;
+  const weeks = new Map();
+  for (const b of shown){
+    const w = isoWeek(b.start), key = `${w.year}-${w.week}`;
+    if (!weeks.has(key)) weeks.set(key, {w, mon:mondayOf(b.start), items:[]});
+    weeks.get(key).items.push(b);
+  }
+  const thisWeek = isoWeek(today);
+  $('list').innerHTML = shown.length ? [...weeks.values()].map(({w,mon,items}) => {
+    const sun = addDays(mon,6), past = sun < today, now = w.year === thisWeek.year && w.week === thisWeek.week;
+    return `<div class="card week ${past?'past':''}">
+      <div class="week-h"><div class="kw"><small>KW</small>${w.week}</div>
+        <div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
+        ${now ? '<span class="badge">Diese Woche</span>' : ''}</div>
+      ${items.map(b => `<div class="row">
+        <span class="shift s-${['Früh','Spät','Tag'].includes(b.shift) ? b.shift : 'other'}">${esc(b.shift)}</span>
+        <div class="info"><div class="days">${dayLabel(b)}</div>
+          <div class="sub">${esc(b.time)} Uhr · ${esc(b.site)}</div></div>
+        ${IS_ANDROID ? `<a class="gcal" href="${gcalUrl(b)}" target="_blank" rel="noopener" title="In Google Kalender">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></a>` : ''}
+      </div>`).join('')}
+    </div>`;
+  }).join('') : '<div class="card empty">Keine kommenden Dienste im Plan.</div>';
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- ICS-Export ---------- */
+const icsText = s => String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function buildICS(name){
+  const stamp = new Date().toISOString().replace(/[-:]/g,'').split('.')[0] + 'Z';
+  const slug = name.normalize('NFD').replace(/[^\w]/g,'');
+  const ev = blocksFor(name).filter(b => b.end >= today).map(b => [
+    'BEGIN:VEVENT',
+    'UID:' + `sd-${slug}-${ymd(b.start)}-${b.site}-${b.shift}`.normalize('NFD').replace(/[^\w-]/g,'') + '@stoerdienstplan',
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${ymd(b.start)}`,
+    `DTEND;VALUE=DATE:${ymd(addDays(b.end,1))}`,
+    `SUMMARY:${icsText(`${b.shift} · ${b.site}`)}`,
+    `DESCRIPTION:${icsText(`Stördienst ${b.shift} ${b.time} Uhr\nStandort ${b.site}`)}`,
+    'TRANSP:TRANSPARENT',
+    'END:VEVENT'].join('\r\n'));
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stoerdienstplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH',
+    'X-WR-CALNAME:Stördienst', ...ev, 'END:VCALENDAR'].join('\r\n');
+}
+$('ics').onclick = () => {
+  const name = $('name').value; if (!name) return;
+  const blob = new Blob([buildICS(name)], {type:'text/calendar;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `Stoerdienst_${name.replace(/\s+/g,'_')}.ics`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+if (IS_ANDROID) $('hint').textContent = 'Samsung Kalender: .ics · Google Kalender: einzeln über +';
+
+/* ---------- Ablauf ---------- */
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+let SITES_OF = {};
+function filteredNames(){
+  const site = $('site').value, q = norm($('q').value.trim());
+  return DATA.names.filter(n => (!site || SITES_OF[n].includes(site)) &&
+    (!q || q.split(/\s+/).every(t => norm(n).includes(t))));
+}
+function fillNames(){
+  const cur = $('name').value, list = filteredNames();
+  if (cur && !list.includes(cur)) list.unshift(cur);
+  $('name').innerHTML = `<option value="">Name auswählen … (${filteredNames().length})</option>` +
+    list.map(n => `<option>${esc(n)}</option>`).join('');
+  $('name').value = cur;
+  const q = $('q').value.trim();
+  $('hits').classList.toggle('hidden', !q);
+  if (q){
+    const hits = filteredNames().slice(0, 8);
+    $('hits').innerHTML = hits.length ? hits.map(n => `<button type="button" data-n="${esc(n)}">${esc(n)}<small>${esc(SITES_OF[n].join(', '))}</small></button>`).join('')
+      : '<div class="none">Kein Name gefunden</div>';
+  }
+}
+function pick(n){
+  $('q').value = ''; $('name').value = n; fillNames(); $('name').value = n;
+  try { localStorage.setItem('sd_name', n); } catch(e){}
+  render();
+}
+function show(data){
+  DATA = data;
+  SITES_OF = {};
+  for (const s of data.shifts) (SITES_OF[s[0]] ??= []).includes(s[4]) || SITES_OF[s[0]].push(s[4]);
+  $('loadView').classList.add('hidden'); $('planView').classList.remove('hidden');
+  $('site').innerHTML = '<option value="">Alle Servicestationen</option>' + data.sites.map(s => `<option>${esc(s)}</option>`).join('');
+  $('source').textContent = `${data.names.length} Mitarbeiter · ${data.sites.length} Servicestationen`;
+  let saved = null, savedSite = null;
+  try { saved = localStorage.getItem('sd_name'); savedSite = localStorage.getItem('sd_site'); } catch(e){}
+  if (savedSite && data.sites.includes(savedSite)) $('site').value = savedSite;
+  $('name').value = '';
+  fillNames();
+  if (saved && data.names.includes(saved)) { $('name').value = saved; fillNames(); $('name').value = saved; }
+  render();
+}
+$('site').onchange = () => { try { localStorage.setItem('sd_site', $('site').value); } catch(e){} fillNames(); render(); };
+$('q').oninput = fillNames;
+$('q').onkeydown = e => { if (e.key === 'Enter'){ const f = filteredNames(); if (f.length) pick(f[0]); e.target.blur(); } };
+$('hits').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.n); };
+$('name').onchange = () => pick($('name').value);
+$('pastToggle').onclick = () => { showPast = !showPast; render(); };
+$('reload').onclick = e => { e.preventDefault(); $('file').value = ''; $('planView').classList.add('hidden'); $('loadView').classList.remove('hidden'); $('footer').classList.add('hidden'); };
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('err').classList.add('hidden');
+  try {
+    const wb = XLSX.read(await f.arrayBuffer(), {type:'array'});
+    const data = parseWorkbook(wb);
+    try { localStorage.setItem(STORE, JSON.stringify(data)); } catch(e){}
+    show(data);
+  } catch(err){ $('err').textContent = err.message || 'Datei konnte nicht gelesen werden.'; $('err').classList.remove('hidden'); }
+};
+try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.shifts) show(s); } catch(e){}
+
+/* ---------- Logo von Wikimedia: Grün auslesen → Header-Farbe, Logo selbst weiß ---------- */
+fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg')
+  .then(r => r.ok ? r.text() : Promise.reject()).then(svg => {
+    const colors = [...svg.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map(m => m[0])
+      .filter(c => !/^#(fff|ffffff|000|000000)$/i.test(c));
+    if (colors.length){
+      document.documentElement.style.setProperty('--green', colors[0]);
+      document.querySelector('meta[name=theme-color]').content = colors[0];
+    }
+    const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
+    if (el.nodeName !== 'svg') return;
+    el.querySelectorAll('script').forEach(s => s.remove());
+    el.querySelectorAll('style').forEach(s => s.textContent = s.textContent.replace(/#[0-9a-f]{3,6}\b/gi, '#fff'));
+    el.querySelectorAll('*').forEach(n => {
+      ['fill','stroke'].forEach(a => { const v = n.getAttribute(a); if (v && v !== 'none') n.setAttribute(a,'#fff'); });
+      if (n.style?.fill && n.style.fill !== 'none') n.style.fill = '#fff';
+      if (n.style?.stroke && n.style.stroke !== 'none') n.style.stroke = '#fff';
+    });
+    if (!el.getAttribute('fill')) el.setAttribute('fill','#fff');
+    el.removeAttribute('width'); el.removeAttribute('height');
+    el.setAttribute('aria-label','ENERCON');
+    $('logo').replaceChildren(document.importNode(el, true));
+  }).catch(() => {});
+</script>
+</body>
+</html>

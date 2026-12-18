@@ -1,0 +1,8 @@
+# Schichtpläne / Personaldaten niemals ins Repo
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.ics
+~$*
+.DS_Store
