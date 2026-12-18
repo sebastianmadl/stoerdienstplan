@@ -159,7 +159,7 @@
   .week-h .teams{font-size:13px;color:var(--muted)}
   .cal .dday b{font-size:13px;font-weight:500;color:var(--muted)}
   .cal .dday .who{display:block;font-size:15px;font-weight:600;color:var(--text);margin-top:2px;overflow-wrap:anywhere}
-  .cal .dday .who .me{display:inline;color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;margin:0 -1px 0 -5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+  .cal .dday .who .me{display:inline;color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;margin:0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
   .howto{margin-top:20px}
   .howto-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--green);margin-bottom:10px}
@@ -276,6 +276,25 @@
   .about-gift svg{flex:none}
   .about dl{margin:0;text-align:left}
   .about dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:12px}
+  .calhead h2{margin-bottom:8px}
+  .calhead{margin-bottom:12px}
+  .stbtn{display:inline-flex;max-width:100%;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:700;color:var(--green);background:var(--green-light);
+    border:0;border-radius:999px;padding:8px 14px 8px 11px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .stbtn:active{filter:brightness(.95)}
+  .stbtn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:2px}
+  .stbtn span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .stbtn svg{flex:none}
+  .stbtn.single{pointer-events:none;background:none;padding-left:2px}
+  .stbtn.single .chev{display:none}
+  .stlist{margin:12px 0 6px;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .stlist .grp{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);background:#f5f7f7;padding:8px 16px}
+  .stlist button{display:flex;align-items:center;gap:12px;width:100%;font:inherit;text-align:left;background:#fff;border:0;border-top:1px solid var(--line);
+    padding:14px 16px;cursor:pointer;color:var(--text);-webkit-tap-highlight-color:transparent}
+  .stlist .grp + button{border-top:0}
+  .stlist button:active{background:var(--green-light)}
+  .stlist button span{flex:1;font-size:16px;font-weight:600}
+  .stlist button.on span{color:var(--green)}
+  .stlist button svg{flex:none;color:var(--green)}
   .about-priv{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
     background:#fff;font:inherit;color:var(--green);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .about-priv:active{background:var(--green-light)}
@@ -390,16 +409,14 @@
     </div>
    </div>
    <div id="viewCal" class="view hidden">
-    <h2 class="selhead" id="calHead" role="button" tabindex="0" aria-expanded="false" aria-controls="calWrap">
-      <span class="t">Stördienstkalender<small id="calSum"></small></span>
-      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-    </h2>
-    <div class="selwrap" id="calWrap" inert><div>
-    <div class="card active">
-      <div class="label">Servicestation</div>
-      <select id="calSite"></select>
+    <div class="calhead">
+      <h2>Stördienstkalender</h2>
+      <button type="button" class="stbtn" id="calOther" aria-haspopup="dialog">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>
+        <span id="calSum"></span>
+        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </div>
-    </div></div>
+    <select id="calSite" hidden></select>
     <a class="toggle link" id="calPast"></a>
     <div id="calList"></div>
    </div>
@@ -488,7 +505,7 @@
         <div class="hx-d"><b>Sa – So · 20.03. – 21.03.</b><span>07:00–15:30 Uhr · Musterstadt</span><small>mit Anton Horvath</small></div>
       </div>
       <ul>
-        <li>Die farbigen Felder zeigen die Schicht: <span class="shift s-Früh">Früh</span> <span class="shift s-Spät">Spät</span> <span class="shift s-Tag">Tag</span></li>
+        <li>Die farbigen Felder zeigen die Schicht: <span class="shift s-Früh">Früh</span> <span class="shift s-Tag">Tag</span> <span class="shift s-Spät">Spät</span></li>
         <li>Auf eine Woche tippen (Symbol <b>ⓘ</b>) klappt die Einzelheiten aus: Tage, Uhrzeit, Servicestation und die Kollegen, die mit dir eingeteilt sind.</li>
         <li>Wechseln Uhrzeit oder Kollegen in der Woche, steht jeder Abschnitt getrennt da.</li>
         <li><b>„Diensttage ab heute“</b> zählt deine kommenden Diensttage, <b>„Nächster Dienst“</b> nennt die nächste Kalenderwoche.</li>
@@ -500,7 +517,8 @@
         <li>Unten auf den Reiter <b>„Stördienstkalender“</b> tippen. Er zeigt alle Teams einer Servicestation pro Kalenderwoche.</li>
         <li>Die aktuelle Woche ist ausgeklappt, andere Wochen öffnest du durch Antippen.</li>
         <li>Dein eigener Name ist <span class="hx-me">grün hinterlegt</span>.</li>
-        <li>Über den <b>Pfeil</b> neben der Überschrift wählst du eine andere Servicestation. Enthält der Plan nur eine Station, gibt es keinen Pfeil.</li>
+        <li>Ein Tipp auf den <b>Stationsnamen</b> unter der Überschrift öffnet die Stationsauswahl. Deine eigene Station steht dort ganz oben. Enthält der Plan nur eine Station, gibt es nichts auszuwählen.</li>
+        <li>Die Schichten stehen in der Reihenfolge Früh, Tag, Spät.</li>
         <li>Vergangene Wochen blendest du über den Link über der Liste ein.</li>
       </ul>
 
@@ -536,6 +554,10 @@
         <li>Zoomen ist in der App abgeschaltet.</li>
         <li>Unter <b>„Über diese App“</b> im Menü steht, wer die App erstellt hat.</li>
       </ul>
+    </div>
+    <div class="pv-body sites hidden" id="pvSites">
+      <h3>Stationsauswahl</h3>
+      <div class="stlist" id="stList"></div>
     </div>
     <div class="about hidden" id="pvAbout">
       <div class="about-top"><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
@@ -754,6 +776,7 @@ function gcalUrl(b){
 
 /* ---------- Anzeige ---------- */
 let canExport = false;
+const SHIFT_ORDER = ['Früh','Tag','Spät'];
 function render(){
   const name = $('name').value;
   $('selSum').textContent = name;
@@ -785,7 +808,7 @@ function render(){
   $('list').innerHTML = shown.length ? [...weeks.values()].map(({w,mon,items}) => {
     const sun = addDays(mon,6), past = sun < today, now = w.year === thisWeek.year && w.week === thisWeek.week;
     // Schicht steht schon oben in der Woche; unten nur zeigen, wenn die Woche mehrere Schichten hat
-    const kinds = [...new Set(items.map(b => b.shift))], multi = kinds.length > 1;
+    const kinds = [...new Set(items.map(b => b.shift))].sort((a,b) => (SHIFT_ORDER.indexOf(a)+1 || 9) - (SHIFT_ORDER.indexOf(b)+1 || 9)), multi = kinds.length > 1;
     return `<div class="card week ${past?'past':''}">
       <div class="week-h" role="button" tabindex="0" aria-expanded="false"><div class="kw"><small>KW</small>${w.week}</div>
         <div class="mid"><div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
@@ -810,10 +833,9 @@ $('planView').addEventListener('keydown', e => {
 
 /* ---------- Stördienstkalender: alle Teams einer Servicestation pro Kalenderwoche ---------- */
 let calPast = false, calFor = null;
-const SHIFT_ORDER = ['Früh','Spät','Tag'];
 function renderCal(){
   const site = $('calSite').value, me = $('name').value;
-  $('calSum').textContent = site ? site + ' · alle Teams' : '';
+  $('calSum').textContent = site;
   // Woche → Schicht → Tag → {Uhrzeit, Namen}
   const weeks = new Map();
   for (const [n, date, shift, time, st] of DATA.shifts){
@@ -857,21 +879,30 @@ function renderCal(){
   calFor = DATA;
 }
 // Servicestation des Kalenders: zuerst die oben gewählte, sonst die des gewählten Namens, sonst die erste
+// eigene Station(en): die des gewählten Namens, sonst die oben gewählte Station
+function ownSites(){
+  const name = $('name').value, own = (name && SITES_OF[name]) || [];
+  return own.length ? own : ($('site').value ? [$('site').value] : []);
+}
 function initCal(){
-  const sites = DATA.sites, name = $('name').value;
+  const sites = DATA.sites, own = ownSites().filter(x => sites.includes(x));
   $('calSite').innerHTML = sites.map(s => `<option>${esc(s)}</option>`).join('');
-  $('calSite').value = sites.includes($('site').value) ? $('site').value : (name && SITES_OF[name] && SITES_OF[name][0]) || sites[0] || '';
-  const many = sites.length > 1; // bei nur einer Station gibt es nichts auszuwählen
-  $('calHead').classList.toggle('single', !many); $('calHead').tabIndex = many ? 0 : -1;
-  setCalSel(false); renderCal();
+  $('calSite').value = own[0] || sites[0] || '';
+  $('calOther').classList.toggle('single', sites.length < 2); $('calOther').tabIndex = sites.length < 2 ? -1 : 0; // bei nur einer Station gibt es nichts auszuwählen
+  renderCal();
 }
-function setCalSel(open){
-  $('calHead').classList.toggle('open', open); $('calHead').setAttribute('aria-expanded', open);
-  $('calWrap').classList.toggle('open', open); $('calWrap').inert = !open;
-}
-$('calHead').onclick = () => { if (!$('calHead').classList.contains('single')) setCalSel(!$('calWrap').classList.contains('open')); };
-$('calHead').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('calHead').click(); } };
-$('calSite').onchange = () => { renderCal(); setCalSel(false); };
+const CHECK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+$('calOther').onclick = () => {
+  const own = ownSites().filter(x => DATA.sites.includes(x)), rest = DATA.sites.filter(x => !own.includes(x)), cur = $('calSite').value;
+  const row = x => `<button type="button" data-site="${esc(x)}" class="${x === cur ? 'on' : ''}"><span>${esc(x)}</span>${x === cur ? CHECK : ''}</button>`;
+  $('stList').innerHTML = (own.length ? `<div class="grp">${own.length > 1 ? 'Deine Stationen' : 'Deine Station'}</div>${own.map(row).join('')}` : '')
+    + (rest.length ? `<div class="grp">${own.length ? 'Andere Servicestationen' : 'Servicestationen'}</div>${rest.map(row).join('')}` : '');
+  openPv('sites');
+};
+$('stList').onclick = e => {
+  const b = e.target.closest('button[data-site]'); if (!b) return;
+  $('calSite').value = b.dataset.site; closePv(); renderCal(); scrollTo(0, 0);
+};
 $('calPast').onclick = () => { calPast = !calPast; renderCal(); };
 
 /* ---------- Reiter unten ---------- */
@@ -1026,12 +1057,13 @@ let pvMode = '';
 function openPv(mode){
   pvMode = mode;
   const pv = $('pv');
-  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about');
+  $('pvBody').classList.toggle('hidden', mode === 'quit' || mode === 'install' || mode === 'help' || mode === 'about' || mode === 'sites');
+  $('pvSites').classList.toggle('hidden', mode !== 'sites'); $('pvSites').scrollTop = 0;
   $('pvAbout').classList.toggle('hidden', mode !== 'about');
   if (mode === 'about'){ const l = $('logo').querySelector('svg'); $('aboutLogo').innerHTML = ''; if (l) $('aboutLogo').appendChild(l.cloneNode(true)); else $('aboutLogo').textContent = 'ENERCON'; }
   $('pvHelp').classList.toggle('hidden', mode !== 'help'); $('pvHelp').scrollTop = 0; $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
   $('pvAsk').classList.toggle('hidden', mode !== 'ask');
-  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about');
+  $('pvInfo').classList.toggle('hidden', mode !== 'info' && mode !== 'install' && mode !== 'help' && mode !== 'about' && mode !== 'sites');
   $('pvInst').classList.toggle('hidden', mode !== 'install');
   $('pvQuit').classList.toggle('hidden', mode !== 'quit');
   $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
