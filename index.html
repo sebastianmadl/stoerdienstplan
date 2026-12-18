@@ -154,7 +154,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const STORE = 'sd_plan_v1';
+const STORE = 'sd_plan_v2';
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 let DATA = null, showPast = false;
 
@@ -192,6 +192,7 @@ function parseWorkbook(wb){
     const site = (rows.slice(0,hi).flat().find(v => typeof v === 'string' && v.trim()) || sheetName).trim();
     const label = site.charAt(0) + site.slice(1).toLowerCase();
     sites.push(label);
+    const satTeam = {};
     for (const r of rows.slice(hi+1)){
       const v = r[cDate];
       if (typeof v !== 'number') continue;
@@ -199,11 +200,14 @@ function parseWorkbook(wb){
       const date = iso(D(p.y,p.m,p.d));
       const shift = String(r[cShift] ?? '').trim();
       const time = String(r[cTime] ?? '').replace(/\s*Uhr$/,'').replace(/\s*-\s*/,'–').trim();
-      for (const c of cNames){
-        const n = r[c];
-        if (typeof n === 'string' && n.trim() && n.trim() !== 'Name auswählen')
-          shifts.push([n.trim().replace(/\s+/g,' '), date, shift, time, label]);
-      }
+      let names = cNames.map(c => r[c]).filter(n => typeof n === 'string' && n.trim() && n.trim() !== 'Name auswählen')
+        .map(n => n.trim().replace(/\s+/g,' '));
+      // Früh/Spät laufen Mo–So: ist der Sonntag komplett leer, gilt das Team vom Samstag
+      const dow = D(p.y,p.m,p.d).getUTCDay();
+      if (!names.length && dow === 0 && (shift === 'Früh' || shift === 'Spät'))
+        names = satTeam[shift + iso(addDays(D(p.y,p.m,p.d),-1))] || [];
+      if (dow === 6) satTeam[shift + date] = names;
+      for (const n of names) shifts.push([n, date, shift, time, label]);
     }
   }
   if (!shifts.length) throw new Error('Keine Schichten gefunden. Ist das der richtige Schichtplan?');
@@ -218,12 +222,20 @@ function blocksFor(name){
   for (const [,date,shift,time,site] of own){
     const d = fromIso(date);
     const last = out[out.length-1];
-    if (last && last.shift === shift && last.time === time && last.site === site
+    // Uhrzeit darf sich innerhalb des Blocks ändern (z. B. Früh am Wochenende 07:00 statt 06:00)
+    if (last && last.shift === shift && last.site === site
         && iso(addDays(last.end,1)) === date && isoWeek(last.start).week === isoWeek(d).week){
       last.end = d; last.days++;
-    } else out.push({start:d, end:d, shift, time, site, days:1});
+      const seg = last.segs[last.segs.length-1];
+      if (seg.time === time) seg.to = d; else last.segs.push({from:d, to:d, time});
+    } else out.push({start:d, end:d, shift, site, days:1, segs:[{from:d, to:d, time}]});
   }
+  for (const b of out) b.time = timeLabel(b);
   return out;
+}
+function timeLabel(b){
+  if (b.segs.length === 1) return b.segs[0].time + ' Uhr';
+  return b.segs.map(s => `${WD[s.from.getUTCDay()]}${s.to > s.from ? '–'+WD[s.to.getUTCDay()] : ''} ${s.time}`).join(' · ') + ' Uhr';
 }
 
 function dayLabel(b){
@@ -233,7 +245,7 @@ function dayLabel(b){
 
 function gcalUrl(b){
   const p = new URLSearchParams({action:'TEMPLATE', text:`${b.shift} · ${b.site}`,
-    dates:`${ymd(b.start)}/${ymd(addDays(b.end,1))}`, details:`Stördienst ${b.shift} ${b.time} Uhr, Standort ${b.site}`});
+    dates:`${ymd(b.start)}/${ymd(addDays(b.end,1))}`, details:`Stördienst ${b.shift} ${b.time}, Standort ${b.site}`});
   return 'https://calendar.google.com/calendar/render?' + p;
 }
 
@@ -271,7 +283,7 @@ function render(){
       ${items.map(b => `<div class="row">
         <span class="shift s-${['Früh','Spät','Tag'].includes(b.shift) ? b.shift : 'other'}">${esc(b.shift)}</span>
         <div class="info"><div class="days">${dayLabel(b)}</div>
-          <div class="sub">${esc(b.time)} Uhr · ${esc(b.site)}</div></div>
+          <div class="sub">${esc(b.time)} · ${esc(b.site)}</div></div>
         ${IS_ANDROID ? `<a class="gcal" href="${gcalUrl(b)}" target="_blank" rel="noopener" title="In Google Kalender">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></a>` : ''}
       </div>`).join('')}
@@ -292,7 +304,7 @@ function buildICS(name){
     `DTSTART;VALUE=DATE:${ymd(b.start)}`,
     `DTEND;VALUE=DATE:${ymd(addDays(b.end,1))}`,
     `SUMMARY:${icsText(`${b.shift} · ${b.site}`)}`,
-    `DESCRIPTION:${icsText(`Stördienst ${b.shift} ${b.time} Uhr\nStandort ${b.site}`)}`,
+    `DESCRIPTION:${icsText(`Stördienst ${b.shift} ${b.time}\nStandort ${b.site}`)}`,
     'TRANSP:TRANSPARENT',
     'END:VEVENT'].join('\r\n'));
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stoerdienstplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH',
