@@ -30,7 +30,7 @@
   @media (display-mode:standalone){html{background-color:var(--green)}}
   body{margin:0;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
-    -webkit-font-smoothing:antialiased;padding-bottom:150px}
+    -webkit-font-smoothing:antialiased;padding-bottom:110px}
   header{background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;
     padding:calc(env(safe-area-inset-top) + 12px) 18px 12px;position:sticky;top:0;z-index:5}
   .logo{height:22px;display:flex;align-items:center}
@@ -64,6 +64,8 @@
   .selhead.open small{display:none}
   .selhead svg{flex:none;color:var(--green);transition:transform .3s}
   .selhead.open svg{transform:rotate(180deg)}
+  .selhead.single{cursor:default}
+  .selhead.single svg{display:none}
   .selwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
   .selwrap.open{grid-template-rows:1fr}
   .selwrap > div{overflow:hidden;min-height:0;margin:-4px;padding:4px;visibility:hidden;transition:visibility 0s .35s}
@@ -140,10 +142,24 @@
   .err{color:#b3261e;font-size:14px;margin-top:10px}
   .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
     font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
-  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
-    border-top:1px solid var(--line);padding:12px 16px max(12px,calc(env(safe-area-inset-bottom) - 14px));z-index:5}
-  .footer .inner{max-width:640px;margin:0 auto}
-  .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
+  /* Reiter unten: Mein Plan | Stördienstkalender */
+  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:6px 10px max(6px,calc(env(safe-area-inset-bottom) - 12px));z-index:5}
+  .footer .inner{max-width:640px;margin:0 auto;display:flex}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:inherit;font-size:12px;font-weight:600;color:#7b8893;
+    background:none;border:0;border-radius:10px;padding:6px 4px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  .tab.on{color:var(--green)}
+  .tab svg{transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+  .tab.on svg{transform:translateY(-1px) scale(1.080)}
+  .tab:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:-2px}
+  .view{animation:viewin .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes viewin{from{opacity:0;transform:translateY(8px)}}
+  @media (prefers-reduced-motion: reduce){.view{animation:none}.tab svg{transition:none}}
+  /* Stördienstkalender: Teams je Schicht */
+  .week-h .teams{font-size:13px;color:var(--muted)}
+  .cal .dday b{font-size:13px;font-weight:500;color:var(--muted)}
+  .cal .dday .who{display:block;font-size:15px;font-weight:600;color:var(--text);margin-top:2px;overflow-wrap:anywhere}
+  .cal .dday .who .me{display:inline;color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;margin:0 -1px 0 -5px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
   .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
   .howto{margin-top:20px}
   .howto-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--green);margin-bottom:10px}
@@ -266,6 +282,9 @@
   </button>
 </header>
 <div class="menu hidden" id="menu" role="menu">
+  <button type="button" role="menuitem" id="mIcs" title="Apple &amp; Samsung Kalender · ganztägige Termine (.ics)">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4M12 12.500v5M9.500 15l2.500 2.500 2.500-2.500"/></svg>
+    In Kalender eintragen</button>
   <button type="button" role="menuitem" id="mInstall">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5M10.5 18h3"/></svg>
     App installieren</button>
@@ -304,6 +323,7 @@
   </section>
 
   <section id="planView" class="hidden">
+   <div id="viewMine" class="view">
     <h2 class="selhead open" id="selHead" role="button" tabindex="0" aria-expanded="true" aria-controls="selWrap">
       <span class="t">Mein Stördienst<small id="selSum"></small></span>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -336,19 +356,35 @@
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9aa6af" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       <div>Wähle deinen Namen, um deine Dienste pro Kalenderwoche zu sehen.</div>
     </div>
+   </div>
+   <div id="viewCal" class="view hidden">
+    <h2 class="selhead" id="calHead" role="button" tabindex="0" aria-expanded="false" aria-controls="calWrap">
+      <span class="t">Stördienstkalender<small id="calSum"></small></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </h2>
+    <div class="selwrap" id="calWrap" inert><div>
+    <div class="card active">
+      <div class="label">Servicestation</div>
+      <select id="calSite"></select>
+    </div>
+    </div></div>
+    <a class="toggle link" id="calPast"></a>
+    <div id="calList"></div>
+   </div>
   </section>
   <div class="legal"><a class="link" id="pvLink" href="#">Datenschutz &amp; Hinweise</a></div>
 </main>
 
-<div class="footer hidden" id="footer">
-  <div class="inner">
-    <button class="btn" id="ics">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5 12 18l2.5-2.5"/></svg>
-      <span id="icsLabel">In Kalender eintragen</span>
-    </button>
-    <div class="hint" id="hint">Apple &amp; Samsung Kalender · ganztägige Termine (.ics)</div>
+<nav class="footer hidden" id="footer" aria-label="Ansicht">
+  <div class="inner" role="tablist">
+    <button class="tab on" id="tabMine" type="button" role="tab" aria-selected="true" aria-controls="viewMine">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>
+      <span>Mein Plan</span></button>
+    <button class="tab" id="tabCal" type="button" role="tab" aria-selected="false" aria-controls="viewCal">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 3v4M16 3v4"/></svg>
+      <span>Stördienstkalender</span></button>
   </div>
-</div>
+</nav>
 
 <div class="pv hidden" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
   <div class="pv-sheet">
@@ -378,7 +414,7 @@
       <p>Tippst du auf Android bei einem Dienst auf „+“, öffnet sich Google Kalender. Dabei werden Schicht, Datum, Uhrzeit und Servicestation dieses Dienstes an Google übermittelt, dein Name nicht. Die Kalenderdatei (.ics) wird nur auf dein Gerät heruntergeladen. Was dein Kalender danach damit macht, z. B. eine Synchronisation über iCloud, Samsung oder Google, richtet sich nach deinen eigenen Kalender-Einstellungen.</p>
 
       <h4>4. Daten von Kolleginnen und Kollegen</h4>
-      <p>Der Schichtplan enthält Namen und Dienstzeiten anderer Personen. Verwende nur einen Schichtplan, den du offiziell erhalten hast, gib die Datei und ihre Inhalte nicht unbefugt weiter und nutze die App nur für deine eigene Dienstplanung.</p>
+      <p>Der Schichtplan enthält Namen und Dienstzeiten anderer Personen. Verwende nur einen Schichtplan, den du offiziell erhalten hast, gib die Datei und ihre Inhalte nicht unbefugt weiter und nutze die App nur für deine eigene Dienstplanung. Im Stördienstkalender zeigt die App die Einteilung aller Teams aus der geladenen Datei an.</p>
       <p>Den aktuellen Plan findest du im Windtranet bzw. im SharePoint. Dort musst du nach <b>„Schichtplan“</b> suchen und danach auf den jeweiligen Plan tippen und <b>„In Dateien speichern“</b> auswählen. Danach kannst du ihn hier hochladen.</p>
 
       <h4>5. Keine Gewähr</h4>
@@ -588,17 +624,18 @@ function gcalUrl(b){
 }
 
 /* ---------- Anzeige ---------- */
+let canExport = false;
 function render(){
   const name = $('name').value;
   $('selSum').textContent = name;
   $('result').classList.toggle('hidden', !name);
   $('noSel').classList.toggle('hidden', !!name);
-  $('footer').classList.toggle('hidden', !name);
+  canExport = false;
   if (!name) return;
 
   const blocks = blocksFor(name);
   const future = blocks.filter(b => b.end >= today);
-  $('footer').classList.toggle('hidden', !future.length); // ohne kommende Dienste gibt es nichts einzutragen
+  canExport = future.length > 0; // ohne kommende Dienste gibt es nichts einzutragen
   const days = new Set(); // jeden Kalendertag nur einmal zählen, auch bei zwei Diensten am selben Tag
   for (const b of future) for (let d = b.start > today ? b.start : today; d <= b.end; d = addDays(d,1)) days.add(iso(d));
   $('count').textContent = days.size;
@@ -635,10 +672,87 @@ function render(){
 const chipHtml = sh => `<span class="shift s-${['Früh','Spät','Tag'].includes(sh) ? sh : 'other'}">${esc(sh)}</span>`;
 // Woche antippen: Dienste mit Tagen, Uhrzeiten und eingetragenen Kollegen aus- und einklappen
 function toggleWeek(h){ const open = h.parentNode.classList.toggle('open'); h.setAttribute('aria-expanded', open); }
-$('list').addEventListener('click', e => { const h = e.target.closest('.week-h'); if (h) toggleWeek(h); });
-$('list').addEventListener('keydown', e => {
+$('planView').addEventListener('click', e => { const h = e.target.closest('.week-h'); if (h) toggleWeek(h); });
+$('planView').addEventListener('keydown', e => {
   if ((e.key === 'Enter' || e.key === ' ') && e.target.classList.contains('week-h')){ e.preventDefault(); toggleWeek(e.target); }
 });
+
+/* ---------- Stördienstkalender: alle Teams einer Servicestation pro Kalenderwoche ---------- */
+let calPast = false, calFor = null;
+const SHIFT_ORDER = ['Früh','Spät','Tag'];
+function renderCal(){
+  const site = $('calSite').value, me = $('name').value;
+  $('calSum').textContent = site ? site + ' · alle Teams' : '';
+  // Woche → Schicht → Tag → {Uhrzeit, Namen}
+  const weeks = new Map();
+  for (const [n, date, shift, time, st] of DATA.shifts){
+    if (st !== site) continue;
+    const d = fromIso(date), w = isoWeek(d), key = `${w.year}-${String(w.week).padStart(2,'0')}`;
+    let wk = weeks.get(key); if (!wk) weeks.set(key, wk = {w, mon:mondayOf(d), shifts:new Map()});
+    let sh = wk.shifts.get(shift); if (!sh) wk.shifts.set(shift, sh = new Map());
+    let day = sh.get(date); if (!day) sh.set(date, day = {d, time, names:[]});
+    day.names.push(n);
+  }
+  const all = [...weeks.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(e => e[1]);
+  const upcoming = all.filter(wk => addDays(wk.mon,6) >= today), pastCount = all.length - upcoming.length;
+  $('calPast').classList.toggle('hidden', !pastCount);
+  $('calPast').textContent = calPast ? 'Vergangene Wochen ausblenden' : `Vergangene Wochen anzeigen (${pastCount})`;
+  const shown = calPast ? all : upcoming, thisWeek = isoWeek(today);
+  $('calList').className = 'cal';
+  $('calList').innerHTML = shown.length ? shown.map(({w, mon, shifts}) => {
+    const sun = addDays(mon,6), past = sun < today, now = w.year === thisWeek.year && w.week === thisWeek.week;
+    const teams = new Set();
+    const body = [...shifts.entries()].sort((a,b) => (SHIFT_ORDER.indexOf(a[0])+1 || 9) - (SHIFT_ORDER.indexOf(b[0])+1 || 9) || a[0].localeCompare(b[0],'de'))
+      .map(([shift, days]) => {
+        // aufeinanderfolgende Tage mit gleicher Uhrzeit und demselben Team zusammenfassen
+        const parts = [];
+        for (const {d, time, names} of [...days.values()].sort((a,b) => a.d - b.d)){
+          const nm = [...new Set(names)].sort((a,b) => a.localeCompare(b,'de')), key = time + '|' + nm.join('|'), last = parts[parts.length-1];
+          teams.add(nm.join('|'));
+          if (last && last.key === key && iso(addDays(last.to,1)) === iso(d)) last.to = d; else parts.push({key, from:d, to:d, time, nm});
+        }
+        return `<div class="blk">${chipHtml(shift)}<div class="det-in">${parts.map(({from, to, time, nm}) => `<div class="dday">
+          <b>${to > from ? `${WD[from.getUTCDay()]} – ${WD[to.getUTCDay()]}` : `${WD[from.getUTCDay()]} ${fmt(from)}`} · ${esc(time)} Uhr</b>
+          <span class="who">${nm.map(n => n === me ? `<span class="me">${esc(n)}</span>` : esc(n)).join(', ')}</span></div>`).join('')}</div></div>`;
+      }).join('');
+    return `<div class="card week ${past?'past':''} ${now?'open':''}">
+      <div class="week-h" role="button" tabindex="0" aria-expanded="${now}"><div class="kw"><small>KW</small>${w.week}</div>
+        <div class="mid"><div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
+          <div class="chips">${now ? '<span class="badge">Diese Woche</span>' : `<span class="teams">${teams.size} ${teams.size === 1 ? 'Team' : 'Teams'}</span>`}</div></div>
+        <svg class="more" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></div>
+      <div class="det"><div>${body}</div></div>
+    </div>`;
+  }).join('') : '<div class="card empty">Keine kommenden Dienste im Plan.</div>';
+  calFor = DATA;
+}
+// Servicestation des Kalenders: zuerst die oben gewählte, sonst die des gewählten Namens, sonst die erste
+function initCal(){
+  const sites = DATA.sites, name = $('name').value;
+  $('calSite').innerHTML = sites.map(s => `<option>${esc(s)}</option>`).join('');
+  $('calSite').value = sites.includes($('site').value) ? $('site').value : (name && SITES_OF[name] && SITES_OF[name][0]) || sites[0] || '';
+  const many = sites.length > 1; // bei nur einer Station gibt es nichts auszuwählen
+  $('calHead').classList.toggle('single', !many); $('calHead').tabIndex = many ? 0 : -1;
+  setCalSel(false); renderCal();
+}
+function setCalSel(open){
+  $('calHead').classList.toggle('open', open); $('calHead').setAttribute('aria-expanded', open);
+  $('calWrap').classList.toggle('open', open); $('calWrap').inert = !open;
+}
+$('calHead').onclick = () => { if (!$('calHead').classList.contains('single')) setCalSel(!$('calWrap').classList.contains('open')); };
+$('calHead').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('calHead').click(); } };
+$('calSite').onchange = () => { renderCal(); setCalSel(false); };
+$('calPast').onclick = () => { calPast = !calPast; renderCal(); };
+
+/* ---------- Reiter unten ---------- */
+function setTab(cal){
+  if (cal) initCal();
+  $('viewMine').classList.toggle('hidden', cal); $('viewCal').classList.toggle('hidden', !cal);
+  $('tabMine').classList.toggle('on', !cal); $('tabCal').classList.toggle('on', cal);
+  $('tabMine').setAttribute('aria-selected', !cal); $('tabCal').setAttribute('aria-selected', cal);
+  scrollTo(0, 0);
+}
+$('tabMine').onclick = () => { if (!$('tabMine').classList.contains('on')) setTab(false); };
+$('tabCal').onclick = () => { if (!$('tabCal').classList.contains('on')) setTab(true); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 /* ---------- ICS-Export ---------- */
@@ -669,8 +783,9 @@ function buildICS(name){
   return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Stoerdienstplan//DE','CALSCALE:GREGORIAN','METHOD:PUBLISH',
     'X-WR-CALNAME:Stördienst', ...ev, 'END:VCALENDAR'].join('\r\n').split('\r\n').map(foldICS).join('\r\n');
 }
-$('ics').onclick = () => {
-  const name = $('name').value; if (!name) return;
+$('mIcs').onclick = () => {
+  closeMenu();
+  const name = $('name').value; if (!name || !canExport) return;
   const blob = new Blob([buildICS(name)], {type:'text/calendar;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -678,7 +793,6 @@ $('ics').onclick = () => {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 };
-if (IS_ANDROID) $('hint').textContent = 'Samsung Kalender: .ics · Google Kalender: einzeln über +';
 
 /* ---------- Ablauf ---------- */
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
@@ -718,7 +832,7 @@ function show(data){
   DATA = data;
   SITES_OF = {};
   for (const s of data.shifts) (SITES_OF[s[0]] ??= []).includes(s[4]) || SITES_OF[s[0]].push(s[4]);
-  $('loadView').classList.add('hidden'); $('planView').classList.remove('hidden');
+  $('loadView').classList.add('hidden'); $('planView').classList.remove('hidden'); $('footer').classList.remove('hidden');
   $('site').innerHTML = '<option value="">Alle Servicestationen</option>' + data.sites.map(s => `<option>${esc(s)}</option>`).join('');
   const st = data.stand ? new Date(data.stand) : null;
   if (st && !isNaN(st)) $('source').innerHTML = `Dokumentenstand: <span class="nw">`
@@ -730,7 +844,7 @@ function show(data){
   $('name').value = '';
   fillNames();
   if (saved && data.names.includes(saved)) { $('name').value = saved; fillNames(); $('name').value = saved; }
-  render(); setSel(!$('name').value);
+  render(); setSel(!$('name').value); setTab(false);
 }
 $('site').onchange = () => { try { localStorage.setItem('sd_site', $('site').value); } catch(e){} fillNames(); render(); };
 $('q').oninput = fillNames;
@@ -738,7 +852,7 @@ $('q').onkeydown = e => { if (e.key === 'Enter'){ const f = filteredNames(); if 
 $('hits').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.n); };
 $('name').onchange = () => pick($('name').value);
 $('pastToggle').onclick = () => { showPast = !showPast; render(); };
-$('reload').onclick = e => { e.preventDefault(); $('file').value = ''; $('planView').classList.add('hidden'); $('loadView').classList.remove('hidden'); $('footer').classList.add('hidden'); };
+$('reload').onclick = e => { e.preventDefault(); $('file').value = ''; $('planView').classList.add('hidden'); $('loadView').classList.remove('hidden'); $('footer').classList.add('hidden'); canExport = false; };
 // SheetJS (schlanke Version) erst laden, wenn wirklich eine Excel gewählt wird
 let xlsxP = null;
 function loadXLSX(){
@@ -839,6 +953,7 @@ $('menuBtn').onclick = e => {
   e.stopPropagation();
   if (!$('menu').classList.contains('hidden')) return closeMenu();
   $('mInstall').classList.toggle('hidden', isInstalled());
+  $('mIcs').classList.toggle('hidden', !canExport || $('planView').classList.contains('hidden'));
   $('menu').style.top = $('menuBtn').getBoundingClientRect().bottom + 10 + 'px';
   $('menu').classList.remove('hidden'); $('menuBtn').setAttribute('aria-expanded', 'true');
 };

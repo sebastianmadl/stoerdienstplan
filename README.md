@@ -11,7 +11,7 @@ Gelesen werden zwei Arten von Plänen: der Tagesplan (ein Blatt pro Servicestati
 1. Link öffnen, **App starten** tippen und beim ersten Mal den Datenschutz-Hinweis akzeptieren
 2. Die Schichtplan-Excel (.xlsx) auswählen. So findest du sie: im Windtranet bzw. im SharePoint nach „Schichtplan“ suchen, auf den jeweiligen Plan tippen und „In Dateien speichern“ wählen
 3. Optional Servicestation wählen, dann Namen suchen oder aus der Liste wählen
-4. **In Kalender eintragen** – alle kommenden Dienste werden als ganztägige Termine übernommen
+4. Im Menü oben rechts **In Kalender eintragen** – alle kommenden Dienste werden als ganztägige Termine übernommen
    - iPhone: Datei öffnen → „Alle hinzufügen“
    - Samsung: Datei mit dem Samsung Kalender öffnen
    - Google Kalender (Android): einzelne Dienste über **+** eintragen
