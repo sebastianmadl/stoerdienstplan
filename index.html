@@ -12,15 +12,17 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stördienst">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root{
     --green:#007a70; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
     --bg:#eef0f0; --card:#fff; --text:#1d2d3e; --muted:#5b6b78; --line:#e1e5e8; --radius:14px;
   }
   *{box-sizing:border-box}
-  /* Grundfarbe der Seite ist das Grün (iOS färbt damit den Bereich um die Statusleiste), das Hellgrau liegt als Fläche darüber */
-  html{background-color:var(--green);background-image:linear-gradient(var(--bg),var(--bg))}
+  /* iOS färbt die Bereiche um Statusleiste und Browser-Leiste mit der Grundfarbe der Seite: im Browser Weiß,
+     als installierte App das Grün der Kopfzeile. Das Hellgrau der Seite liegt als Fläche darüber. */
+  html{background-color:#fff;background-image:linear-gradient(var(--bg),var(--bg))}
+  @media (display-mode:standalone){html{background-color:var(--green)}}
   body{margin:0;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     -webkit-font-smoothing:antialiased;padding-bottom:150px}
@@ -95,7 +97,7 @@
   .err{color:#b3261e;font-size:14px;margin-top:10px}
   .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
     font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
-  .footer{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vfix,0px));box-shadow:0 200px 0 #fff;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+  .footer{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
     border-top:1px solid var(--line);padding:12px 16px max(12px,calc(env(safe-area-inset-bottom) - 14px));z-index:5}
   .footer .inner{max-width:640px;margin:0 auto}
   .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
@@ -114,8 +116,7 @@
   /* ---------- Startbildschirm ---------- */
   body.splashing{overflow:hidden}
   body.splashing header .logo{visibility:hidden}
-  /* + safe-area-inset-top: als installierte App meldet iOS die Höhe um die Statusleiste zu kurz, sonst bliebe unten ein Streifen frei */
-  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;height:calc(100dvh + env(safe-area-inset-top));background:var(--green);color:#fff;z-index:100;overflow:hidden;
+  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
     transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
   #splash.gone{opacity:0}
   .s-load{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid rgba(255,255,255,.3);
@@ -599,14 +600,6 @@ $('file').onchange = async e => {
   finally { $('busy').classList.add('hidden'); }
 };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.shifts) show(s); } catch(e){}
-
-/* Als installierte App meldet iOS die Fensterhöhe um die Statusleiste zu kurz. Die fehlende Höhe steht in --vfix,
-   damit die Leiste unten wirklich am Bildschirmrand sitzt. Im Browser und auf anderen Geräten ist der Wert 0. */
-function fixViewport(){
-  const gap = navigator.standalone && innerWidth === screen.width ? screen.height - innerHeight : 0;
-  document.documentElement.style.setProperty('--vfix', (gap > 0 && gap < 80 ? gap : 0) + 'px');
-}
-fixViewport(); addEventListener('resize', fixViewport);
 
 /* ---------- Datenschutz-Zustimmung ---------- */
 const CONSENT_V = '2026-12'; // bei inhaltlicher Änderung der Hinweise hochzählen → alle müssen neu zustimmen
