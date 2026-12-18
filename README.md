@@ -16,6 +16,13 @@ Web-App zum Anzeigen der eigenen Stördienste aus dem Schichtplan und Eintragen 
 
 Die Excel wird nur lokal im Browser gelesen und nirgends hochgeladen. Plan und Name werden im Browser gespeichert, beim nächsten Öffnen muss man nichts neu laden. Unter **Datenschutz & Hinweise** lassen sich die Hinweise nachlesen. **Beenden** oben rechts löscht alle lokal gespeicherten Daten inklusive Zustimmung.
 
+## Als App auf den Startbildschirm
+
+- **iPhone:** Link in Safari öffnen → Teilen → **Zum Home-Bildschirm**
+- **Android:** Link in Chrome öffnen → Menü ⋮ → **App installieren** bzw. **Zum Startbildschirm hinzufügen**
+
+Die App startet dann im Vollbild und funktioniert auch ohne Internet, sobald der Plan einmal geladen ist.
+
 ## Datenschutz
 
 Excel-Dateien und Kalenderexporte sind per `.gitignore` ausgeschlossen und dürfen nicht ins Repo.

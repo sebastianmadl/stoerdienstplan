@@ -4,11 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stördienstplan – ENERCON</title>
-<meta name="theme-color" content="#007970">
+<meta name="theme-color" content="#007a70">
 <meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stördienst">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
   :root{
-    --green:#007970; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
+    --green:#007a70; --green-light:color-mix(in srgb,var(--green) 12%,#fff);
     --bg:#eef0f0; --card:#fff; --text:#1d2d3e; --muted:#5b6b78; --line:#e1e5e8; --radius:14px;
   }
   *{box-sizing:border-box}
@@ -272,7 +279,7 @@
         <li>die zuletzt gewählte Servicestation und den gewählten Namen,</li>
         <li>deine Zustimmung zu diesen Hinweisen.</li>
       </ul>
-      <p>Diese Daten verlassen dein Gerät nicht. Mit „Beenden“ oben rechts löschst du sie jederzeit vollständig, auch deine Zustimmung. Alternativ geht das in den Einstellungen deines Browsers. Auf Geräten, die auch andere benutzen, beende die App bitte nach der Nutzung.</p>
+      <p>Damit die App auch ohne Internet startet, speichert dein Browser außerdem die Seite selbst und das Logo zwischen. Diese Daten verlassen dein Gerät nicht. Mit „Beenden“ oben rechts löschst du sie jederzeit vollständig, auch deine Zustimmung. Alternativ geht das in den Einstellungen deines Browsers. Auf Geräten, die auch andere benutzen, beende die App bitte nach der Nutzung.</p>
 
       <h4>3. Verbindungen zu anderen Diensten</h4>
       <p>Für den Betrieb werden Verbindungen zu folgenden Anbietern aufgebaut. Dabei werden technisch notwendige Daten wie deine IP-Adresse und Browser-Informationen übertragen, aber keine Inhalte der Excel-Datei:</p>
@@ -571,6 +578,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 function hasConsent(){ try { return JSON.parse(localStorage.getItem('sd_consent'))?.v === CONSENT_V; } catch(e){ return false; } }
 function clearLocal(){
   try { Object.keys(localStorage).filter(k => k.startsWith('sd_')).forEach(k => localStorage.removeItem(k)); } catch(e){}
+  try { caches.keys().then(ks => ks.filter(k => k.startsWith('sd-app-')).forEach(k => caches.delete(k))); } catch(e){}
 }
 let pvMode = '';
 function openPv(mode){
@@ -625,6 +633,9 @@ $('pvQuitYes').onclick = () => {
   bye.querySelector('button').onclick = () => location.reload();
   document.body.append(bye);
 };
+
+/* ---------- Als App installierbar und offline nutzbar (nicht beim lokalen Öffnen als Datei) ---------- */
+if ('serviceWorker' in navigator && isSecureContext && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* ---------- Logo von Wikimedia: Grün auslesen → Header-Farbe, Logo selbst weiß ---------- */
 if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
