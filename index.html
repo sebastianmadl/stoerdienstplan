@@ -660,6 +660,10 @@ const logoP = fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon
       if (n.style?.stroke && n.style.stroke !== 'none') n.style.stroke = '#fff';
     });
     if (!el.getAttribute('fill')) el.setAttribute('fill','#fff');
+    // Der clip-path des Originals schneidet nur auf die Bildfläche zu. Er verweist per ID auf <defs>; da das Logo zweimal
+    // im Dokument steht (Header + Startbildschirm), wäre die ID doppelt → manche Browser zeichnen den Inhalt dann nicht.
+    el.querySelectorAll('[clip-path]').forEach(n => n.removeAttribute('clip-path'));
+    el.querySelectorAll('clipPath').forEach(n => n.remove());
     el.removeAttribute('width'); el.removeAttribute('height');
     el.setAttribute('aria-label','ENERCON');
     const headerSvg = document.importNode(el, true);
@@ -684,23 +688,39 @@ function startSplash(logo){
   sp.classList.remove('loading');
   if (reduce){ sp.classList.add('instant','ready'); return showWelcome(); }
   requestAnimationFrame(() => {
-    sp.classList.add('ready');
-    const r = logo && addRotor(logo.splashSvg);
-    setTimeout(() => r ? spin(r) : showWelcome(), 450);
+    const svg = logo && logo.splashSvg, r = svg && addRotor(svg);
+    if (r){ // Start: nur das Bildzeichen, groß in der Bildschirmmitte; der Schriftzug kommt erst danach dazu
+      const w = svg.getBoundingClientRect().width, h = svg.getBoundingClientRect().height;
+      const big = Math.min(2.8, innerWidth * 0.34 / h);
+      svg.style.transformOrigin = `${r.cx * w}px ${r.cy * h}px`;
+      svg.style.transform = `translateX(${w / 2 - r.cx * w}px) scale(${big})`;
+      r.word.forEach(n => n.style.opacity = 0);
+    }
+    requestAnimationFrame(() => {
+      sp.classList.add('ready');
+      setTimeout(() => r ? spin(r, svg) : showWelcome(), 450);
+    });
   });
 }
 
-function spin(r){
+function spin(r, svg){
   const SPIN = 2200, TURNS = 720, t0 = performance.now();
   const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
   let done = false;
-  const finish = delay => { if (done) return; done = true; skipSpin = null; r.restore(); setTimeout(showWelcome, delay); };
-  skipSpin = () => finish(0);
+  // Nach der Drehung: Zeichen gleitet an seinen Platz im Logo, der Schriftzug blendet ein, danach geht es nach oben
+  const finish = skip => {
+    if (done) return; done = true; skipSpin = null; r.restore();
+    const T = skip ? 0 : 750;
+    svg.style.transition = `transform ${T}ms cubic-bezier(.65,0,.25,1)`;
+    r.word.forEach(n => { n.style.transition = `opacity ${skip ? 0 : 450}ms ${skip ? 0 : 380}ms`; n.style.opacity = ''; });
+    setTimeout(() => { svg.style.transform = ''; setTimeout(showWelcome, T + (skip ? 0 : 350)); }, skip ? 0 : 250);
+  };
+  skipSpin = () => finish(true);
   (function frame(now){
     if (done) return;
     const t = Math.min((now - t0) / SPIN, 1);
     r.set(ease(t) * TURNS);
-    if (t < 1) requestAnimationFrame(frame); else finish(400);
+    if (t < 1) requestAnimationFrame(frame); else finish(false);
   })(t0);
 }
 $('splash').onclick = e => { if (skipSpin && !e.target.closest('button')) skipSpin(); };
@@ -779,7 +799,10 @@ function addRotor(svg){
   wrap.append(rotor);
   svg.prepend(defs); svg.append(wrap);
   icon.forEach(({n}) => n.style.visibility = 'hidden');
+  const vb = svg.viewBox.baseVal;
   return {
+    cx: (hx - vb.x) / vb.width, cy: (hy - vb.y) / vb.height,   // Lage der Nabe im Logo (0..1)
+    word: boxes.filter(x => !icon.includes(x)).map(x => x.n),   // alles außer dem Bildzeichen = Schriftzug
     set: a => rotor.setAttribute('transform', `rotate(${a} ${hx} ${hy})`),
     restore(){ icon.forEach(({n}) => n.style.visibility = ''); wrap.remove(); defs.remove(); }
   };
