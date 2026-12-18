@@ -40,6 +40,19 @@
   @media (max-width:419px){header{gap:10px;padding-left:16px;padding-right:16px}.logo,.logo svg{height:18px}}
   main{max-width:640px;margin:0 auto;padding:22px 16px}
   h2{font-size:20px;margin:4px 4px 14px;font-weight:700}
+  /* Auswahl von Station und Name: einklappbar, sobald ein Name gewählt ist */
+  .selhead{display:flex;align-items:center;gap:10px;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:8px}
+  .selhead:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:4px}
+  .selhead .t{flex:1;min-width:0}
+  .selhead small{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .selhead.open small{display:none}
+  .selhead svg{flex:none;color:var(--green);transition:transform .3s}
+  .selhead.open svg{transform:rotate(180deg)}
+  .selwrap{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s cubic-bezier(.2,.8,.2,1)}
+  .selwrap.open{grid-template-rows:1fr}
+  .selwrap > div{overflow:hidden;min-height:0;margin:-4px;padding:4px;visibility:hidden;transition:visibility 0s .35s}
+  .selwrap.open > div{visibility:visible;transition:none}
+  @media (prefers-reduced-motion: reduce){.selwrap,.selhead svg{transition:none}}
   .card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;
     box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.05)}
   .card.active{box-shadow:0 0 0 2px var(--green)}
@@ -266,7 +279,11 @@
   </section>
 
   <section id="planView" class="hidden">
-    <h2>Mein Stördienst</h2>
+    <h2 class="selhead open" id="selHead" role="button" tabindex="0" aria-expanded="true" aria-controls="selWrap">
+      <span class="t">Mein Stördienst<small id="selSum"></small></span>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </h2>
+    <div class="selwrap open" id="selWrap"><div>
     <div class="card active">
       <div class="label">Servicestation <span style="opacity:.7">(optional)</span></div>
       <select id="site"><option value="">Alle Servicestationen</option></select>
@@ -279,6 +296,7 @@
       <select id="name"><option value="">Name auswählen …</option></select>
       <div class="meta"><span id="source"></span><a href="#" id="reload">Andere Datei</a></div>
     </div>
+    </div></div>
 
     <div id="result" class="hidden">
       <div class="stats">
@@ -494,6 +512,7 @@ function gcalUrl(b){
 /* ---------- Anzeige ---------- */
 function render(){
   const name = $('name').value;
+  $('selSum').textContent = name;
   $('result').classList.toggle('hidden', !name);
   $('noSel').classList.toggle('hidden', !!name);
   $('footer').classList.toggle('hidden', !name);
@@ -609,8 +628,15 @@ function fillNames(){
 function pick(n){
   $('q').value = ''; $('name').value = n; fillNames(); $('name').value = n;
   try { localStorage.setItem('sd_name', n); } catch(e){}
-  render();
+  render(); setSel(!n);
 }
+// Auswahl ein-/ausklappen: offen, solange kein Name gewählt ist; nach der Wahl klappt sie zu
+function setSel(open){
+  $('selHead').classList.toggle('open', open); $('selHead').setAttribute('aria-expanded', open);
+  $('selWrap').classList.toggle('open', open); $('selWrap').inert = !open;
+}
+$('selHead').onclick = () => setSel(!$('selWrap').classList.contains('open'));
+$('selHead').onkeydown = e => { if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); $('selHead').click(); } };
 function show(data){
   DATA = data;
   SITES_OF = {};
@@ -624,7 +650,7 @@ function show(data){
   $('name').value = '';
   fillNames();
   if (saved && data.names.includes(saved)) { $('name').value = saved; fillNames(); $('name').value = saved; }
-  render();
+  render(); setSel(!$('name').value);
 }
 $('site').onchange = () => { try { localStorage.setItem('sd_site', $('site').value); } catch(e){} fillNames(); render(); };
 $('q').oninput = fillNames;
