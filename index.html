@@ -435,7 +435,7 @@
       <p>Die Nutzung ist freiwillig und erfolgt auf eigene Verantwortung. Eine Haftung für Schäden, die aus der Nutzung der App oder aus fehlerhaften, fehlenden oder veralteten Einträgen entstehen, ist ausgeschlossen, soweit das gesetzlich zulässig ist.</p>
 
       <p class="stand">Mit „Akzeptieren“ bestätigst du, dass du diese Hinweise gelesen hast und ihnen zustimmst. Stand: Dezember 2026</p>
-      <div class="sign">© 2026–2027<span class="bar"></span>Sebastian M.</div>
+      <div class="sign">© <span id="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
     </div>
     <div class="pv-body help hidden" id="pvHelp">
       <h3>Anleitung</h3>
@@ -1046,6 +1046,8 @@ addEventListener('click', e => { if (!e.target.closest('#menu')) closeMenu(); })
 addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 addEventListener('scroll', closeMenu, {passive:true});
 $('mQuit').onclick = () => { closeMenu(); openPv('quit'); };
+// Copyright: 2026 bis zum aktuellen Jahr des Geräts, frühere Jahre werden ignoriert
+{ const y = new Date().getFullYear(); if (y > 2026) $('cYear').textContent = '2026–' + y; }
 $('mHelp').onclick = () => { closeMenu(); openPv('help'); };
 $('mInstall').onclick = async () => {
   closeMenu();
