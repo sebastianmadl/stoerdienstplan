@@ -140,6 +140,8 @@
   .drop b{display:block;font-size:16px;margin:8px 0 4px}
   .drop span{font-size:13px;color:var(--muted)}
   .err{color:#b3261e;font-size:14px;margin-top:10px}
+  .btn.ok{margin-top:12px}
+  .btn:disabled{background:#c9d1d6;color:#fff;cursor:default}
   .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;font:inherit;font-weight:600;
     font-size:16px;border:0;border-radius:10px;padding:14px;cursor:pointer;background:var(--green);color:#fff}
   /* Reiter unten: Mein Plan | Stördienstkalender */
@@ -490,6 +492,7 @@
       </div>
       <div id="hits" class="hits hidden"></div>
       <select id="name"><option value="">Name auswählen …</option></select>
+      <button type="button" class="btn ok" id="nameOk" disabled>Bestätigen</button>
       <div class="meta"><span id="source"></span><a href="#" id="reload">Andere Datei</a></div>
     </div>
     </div></div>
@@ -505,7 +508,7 @@
 
     <div id="noSel" class="card empty">
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#9aa6af" stroke-width="1.6"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
-      <div>Wähle deinen Namen, um deine Dienste pro Kalenderwoche zu sehen.</div>
+      <div>Wähle deinen Namen und tippe auf <b>Bestätigen</b>, um deine Dienste pro Kalenderwoche zu sehen.</div>
     </div>
    </div>
    <div id="viewCal" class="view hidden">
@@ -595,8 +598,8 @@
       <h4>2. Namen auswählen</h4>
       <ul>
         <li>Unter <b>„Mein Stördienst“</b> den Namen ins Suchfeld tippen und den Treffer antippen, oder den Namen aus der Liste wählen.</li>
-        <li>Mit <b>„Servicestation“</b> lässt sich die Namensliste auf eine Station einschränken.</li>
-        <li>Nach der Auswahl klappt das Feld zu. Über den <b>Pfeil</b> neben „Mein Stördienst“ klappst du es wieder auf.</li>
+        <li>Die passende <b>Servicestation</b> wird dabei automatisch eingestellt. Du kannst die Namensliste auch vorher auf eine Station einschränken.</li>
+        <li>Mit <b>„Bestätigen“</b> werden deine Dienste angezeigt, und das Feld klappt zu. Über den <b>Pfeil</b> neben „Mein Stördienst“ klappst du es wieder auf.</li>
         <li><b>„Dokumentenstand“</b> zeigt, wann die Excel zuletzt gespeichert wurde. Mit <b>„Andere Datei“</b> lädst du einen neueren Plan.</li>
       </ul>
 
@@ -888,7 +891,7 @@ function gcalUrl(b){
 let canExport = false;
 const SHIFT_ORDER = ['Früh','Tag','Spät'];
 function render(){
-  const name = $('name').value;
+  const name = CUR;
   $('selSum').textContent = name;
   $('result').classList.toggle('hidden', !name);
   $('noSel').classList.toggle('hidden', !!name);
@@ -977,7 +980,7 @@ function shiftsHtml(shifts, me, teams = new Set()){
 const PIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>';
 const GO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>';
 function renderCal(){
-  const site = $('calSite').value, me = $('name').value, many = DATA.sites.length > 1;
+  const site = $('calSite').value, me = CUR, many = DATA.sites.length > 1;
   $('calSum').textContent = site;
   const weeks = calIndex().get(site) || new Map();
   const all = [...weeks.entries()].sort((a,b) => a[0].localeCompare(b[0])).map(e => e[1]);
@@ -1002,7 +1005,7 @@ function renderCal(){
 // Servicestation des Kalenders: zuerst die oben gewählte, sonst die des gewählten Namens, sonst die erste
 // eigene Station(en): die des gewählten Namens, sonst die oben gewählte Station
 function ownSites(){
-  const name = $('name').value, own = (name && SITES_OF[name]) || [];
+  const name = CUR, own = (name && SITES_OF[name]) || [];
   return own.length ? own : ($('site').value ? [$('site').value] : []);
 }
 function initCal(){
@@ -1033,7 +1036,7 @@ addEventListener('click', e => { if (!e.target.closest('#stMenu, #calOther')) cl
 addEventListener('scroll', closeStMenu, {passive:true});
 // Popup: dieselbe Woche bei allen anderen Stationen
 function openWeekPop(key){
-  const cur = $('calSite').value, idx = calIndex(), me = $('name').value;
+  const cur = $('calSite').value, idx = calIndex(), me = CUR;
   const any = [...idx.values()].map(m => m.get(key)).find(Boolean); if (!any) return;
   const sun = addDays(any.mon, 6);
   $('wkTitle').textContent = 'Andere Stationen';
@@ -1105,7 +1108,7 @@ function buildICS(name){
 }
 $('mIcs').onclick = () => {
   closeMenu();
-  const name = $('name').value; if (!name || !canExport) return;
+  const name = CUR; if (!name || !canExport) return;
   const blob = new Blob([buildICS(name)], {type:'text/calendar;charset=utf-8'});
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -1117,6 +1120,7 @@ $('mIcs').onclick = () => {
 /* ---------- Ablauf ---------- */
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let SITES_OF = {};
+let CUR = ''; // bestätigter Name; das Auswahlfeld kann vorher schon einen anderen zeigen
 function filteredNames(){
   const site = $('site').value, q = norm($('q').value.trim());
   return DATA.names.filter(n => (!site || SITES_OF[n].includes(site)) &&
@@ -1136,11 +1140,21 @@ function fillNames(){
       : '<div class="none">Kein Name gefunden</div>';
   }
 }
+// Name gewählt: Station passend dazu setzen, angezeigt wird erst nach „Bestätigen“
 function pick(n){
-  $('q').value = ''; $('name').value = n; fillNames(); $('name').value = n;
-  try { localStorage.setItem('sd_name', n); } catch(e){}
-  render(); setSel(!n);
+  $('q').value = '';
+  if (n && SITES_OF[n] && !SITES_OF[n].includes($('site').value)) $('site').value = SITES_OF[n][0];
+  $('name').value = n; fillNames(); $('name').value = n;
+  okState();
 }
+function okState(){ $('nameOk').disabled = !$('name').value; }
+function confirmName(){
+  const n = $('name').value; if (!n) return;
+  CUR = n;
+  try { localStorage.setItem('sd_name', n); localStorage.setItem('sd_site', $('site').value); } catch(e){}
+  render(); setSel(false); scrollTo(0, 0);
+}
+$('nameOk').onclick = confirmName;
 // Auswahl ein-/ausklappen: offen, solange kein Name gewählt ist; nach der Wahl klappt sie zu
 function setSel(open){
   $('selHead').classList.toggle('open', open); $('selHead').setAttribute('aria-expanded', open);
@@ -1161,14 +1175,19 @@ function show(data){
   let saved = null, savedSite = null;
   try { saved = localStorage.getItem('sd_name'); savedSite = localStorage.getItem('sd_site'); } catch(e){}
   if (savedSite && data.sites.includes(savedSite)) $('site').value = savedSite;
-  $('name').value = '';
+  $('name').value = ''; CUR = '';
   fillNames();
-  if (saved && data.names.includes(saved)) { $('name').value = saved; fillNames(); $('name').value = saved; }
-  render(); setSel(!$('name').value); setTab(false);
+  if (saved && data.names.includes(saved)) { CUR = saved; $('name').value = saved; fillNames(); $('name').value = saved; }
+  okState(); render(); setSel(!CUR); setTab(false);
 }
-$('site').onchange = () => { try { localStorage.setItem('sd_site', $('site').value); } catch(e){} fillNames(); render(); };
+$('site').onchange = () => {
+  // passt der gewählte Name nicht zur Station, Auswahl zurücksetzen
+  if ($('name').value && $('site').value && !SITES_OF[$('name').value].includes($('site').value)) $('name').value = '';
+  fillNames(); okState();
+};
 $('q').oninput = fillNames;
 $('q').onkeydown = e => { if (e.key === 'Enter'){ const f = filteredNames(); if (f.length) pick(f[0]); e.target.blur(); } };
+$('q').addEventListener('input', () => { if ($('q').value.trim()) { $('name').value = ''; okState(); } });
 $('hits').onclick = e => { const b = e.target.closest('button'); if (b) pick(b.dataset.n); };
 $('name').onchange = () => pick($('name').value);
 $('pastToggle').onclick = () => { showPast = !showPast; render(); };
