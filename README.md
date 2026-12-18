@@ -2,6 +2,8 @@
 
 Web-App zum Anzeigen der eigenen Stördienste aus dem Schichtplan und Eintragen in den Kalender (Apple, Samsung, Google).
 
+Gelesen werden zwei Arten von Plänen: der Tagesplan (ein Blatt pro Servicestation, eine Zeile pro Tag und Schicht) und der Wochenplan (eine Zeile pro Kalenderwoche und Schicht, die Wochentage als Spalten).
+
 **Link:** https://sebastianmadl.github.io/stoerdienstplan/
 
 ## So geht's

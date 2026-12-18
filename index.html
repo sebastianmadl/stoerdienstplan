@@ -447,6 +447,58 @@ const mondayOf = d => addDays(d, -((d.getUTCDay()||7)-1));
 const today = (() => { const n = new Date(); return D(n.getFullYear(), n.getMonth()+1, n.getDate()); })();
 
 /* ---------- Excel einlesen ---------- */
+/* Zweite Plan-Art: Wochenplan. Eine Zeile pro KW und Schicht, die Wochentage stehen als Spalten nebeneinander
+   (KW | Station | Uhrzeit | Montag … Freitag | Uhrzeit | Samstag | Sonntag). In den Zellen steht das Team,
+   z. B. „T6 Nachname / Nachname“. Ein Datum gibt es nicht, es wird aus KW und Jahr berechnet; das Jahr steht in der
+   Überschrift („KW 3/2026 bis …“ oder „Stördienstplan 2026“) und springt weiter, sobald die KW wieder kleiner wird. */
+const WEEKDAYS = ['montag','dienstag','mittwoch','donnerstag','freitag','samstag','sonntag'];
+function parseWeekSheet(rows, sheetName, shifts, sites){
+  const norm = c => typeof c === 'string' ? c.replace(/\s+/g,' ').trim() : c;
+  const hi = rows.findIndex(r => r && r.some(c => norm(c) === 'KW') && r.some(c => typeof c === 'string' && norm(c).toLowerCase().startsWith('montag')));
+  if (hi < 0) return;
+  const h = rows[hi].map(norm);
+  const cKW = h.indexOf('KW'), cSite = h.indexOf('Station');
+  const cTimes = h.map((v,i) => v === 'Uhrzeit' ? i : -1).filter(i => i >= 0);
+  const days = []; // {c: Spalte, off: 0 = Montag … 6 = Sonntag, t: zugehörige Uhrzeit-Spalte (die nächste links davon)}
+  h.forEach((v,i) => {
+    if (typeof v !== 'string') return;
+    const off = WEEKDAYS.findIndex(w => v.toLowerCase().startsWith(w));
+    if (off >= 0) days.push({c:i, off, t:cTimes.filter(t => t < i).pop()});
+  });
+  if (!days.length || !cTimes.length) return;
+  // Startjahr aus den Zeilen über der Kopfzeile
+  const head = rows.slice(0,hi).flat().filter(v => typeof v === 'string').join(' ');
+  const m = head.match(/KW\s*\d{1,2}\s*\/\s*(20\d{2})/) || head.match(/\b(20\d{2})\b/);
+  if (!m) return;
+  let year = +m[1], kw = null, prevKw = null;
+  const shiftOf = t => { // „BR Frühdienst 07:00 - 15:30 Uhr“ → Schicht „Früh“, Uhrzeit „07:00–15:30“
+    const tm = String(t ?? '').match(/(\d{1,2})[:.](\d{2})\s*[-–]\s*(\d{1,2})[:.](\d{2})/);
+    const name = String(t ?? '').replace(/\d{1,2}[:.]\d{2}.*$/,'').replace(/^BR\s+/i,'').trim().replace(/dienst$/i,'');
+    return {name, time: tm ? `${tm[1].padStart(2,'0')}:${tm[2]}–${tm[3].padStart(2,'0')}:${tm[4]}` : ''};
+  };
+  for (const r of rows.slice(hi+1)){
+    if (!r) continue;
+    const k = r[cKW];
+    if (typeof k === 'number' || (typeof k === 'string' && /^\d{1,2}$/.test(k.trim()))){
+      kw = +k; if (prevKw !== null && kw < prevKw) year++; prevKw = kw;
+    }
+    const main = shiftOf(r[cTimes[0]]);
+    if (kw === null || !main.name) continue;
+    const jan4 = D(year,1,4), monday = addDays(jan4, -((jan4.getUTCDay()+6)%7) + (kw-1)*7); // Montag der ISO-Woche
+    const site = cSite >= 0 && typeof r[cSite] === 'string' && r[cSite].trim() ? r[cSite].trim().replace(/\s+/g,' ') : sheetName;
+    for (const d of days){
+      const cell = r[d.c];
+      if (typeof cell !== 'string' || !cell.trim()) continue;
+      const time = shiftOf(r[d.t]).time || main.time;
+      // Teamnummer („T6“) und Anmerkungen in Klammern gehören nicht zum Namen; „?“ oder ein leerer Platz ist kein Name
+      const names = cell.replace(/\([^)]*\)/g,' ').replace(/^\s*T\s*\d+\b/i,' ').split(/[\/,]/)
+        .map(n => n.replace(/\s+/g,' ').trim()).filter(n => /\p{L}/u.test(n));
+      if (!names.length) continue;
+      if (!sites.includes(site)) sites.push(site);
+      for (const n of new Set(names)) shifts.push([n, iso(addDays(monday, d.off)), main.name, time, site]);
+    }
+  }
+}
 function parseWorkbook(wb){
   const shifts = []; const sites = [];
   for (const sheetName of wb.SheetNames){
@@ -454,7 +506,7 @@ function parseWorkbook(wb){
     if (wb.Workbook?.Sheets?.find(s => s.name === sheetName)?.Hidden) continue;
     const rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:null});
     const hi = rows.findIndex(r => r && r.some(c => c === 'Datum') && r.some(c => c === 'Schicht'));
-    if (hi < 0) continue;
+    if (hi < 0){ parseWeekSheet(rows, sheetName, shifts, sites); continue; } // kein Tagesplan: als Wochenplan versuchen
     const h = rows[hi].map(c => typeof c === 'string' ? c.replace(/\s+/g,' ').trim() : c);
     const col = n => h.indexOf(n);
     const cDate = col('Datum'), cShift = col('Schicht'), cTime = col('Uhrzeit');
