@@ -89,6 +89,12 @@
   .footer .inner{max-width:640px;margin:0 auto}
   .hint{font-size:12px;color:var(--muted);text-align:center;margin-top:8px}
   .privacy{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:12px}
+  .howto{margin-top:20px}
+  .howto-h{display:flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--green);margin-bottom:10px}
+  .howto ol{margin:0;padding-left:22px}
+  .howto li{font-size:15px;line-height:1.45;margin:0 0 8px;padding-left:2px}
+  .howto li:last-child{margin-bottom:0}
+  .howto li::marker{color:var(--green);font-weight:700}
   .hidden{display:none!important}
   .busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0 2px}
   .spin{width:18px;height:18px;border:2.5px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:rot .8s linear infinite}
@@ -194,6 +200,18 @@
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#5b6b78" stroke-width="2" style="flex:none"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
       Die Datei wird nur lokal auf deinem Gerät gelesen und nirgends hochgeladen.
     </div>
+    <div class="card howto">
+      <div class="howto-h">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        So findest du den Plan
+      </div>
+      <ol>
+        <li>Im Windtranet bzw. SharePoint nach <b>„Schichtplan“</b> suchen.</li>
+        <li>Auf den jeweiligen Plan tippen.</li>
+        <li><b>„In Dateien speichern“</b> wählen.</li>
+        <li>Hier oben auf <b>„Excel-Datei auswählen“</b> tippen und die gespeicherte Datei öffnen.</li>
+      </ol>
+    </div>
   </section>
 
   <section id="planView" class="hidden">
@@ -267,6 +285,7 @@
 
       <h4>4. Daten von Kolleginnen und Kollegen</h4>
       <p>Der Schichtplan enthält Namen und Dienstzeiten anderer Personen. Verwende nur einen Schichtplan, den du offiziell erhalten hast, gib die Datei und ihre Inhalte nicht unbefugt weiter und nutze die App nur für deine eigene Dienstplanung.</p>
+      <p>Den aktuellen Plan findest du im Windtranet bzw. SharePoint: nach <b>„Schichtplan“</b> suchen, auf den jeweiligen Plan tippen und <b>„In Dateien speichern“</b> wählen.</p>
 
       <h4>5. Keine Gewähr</h4>
       <p>Die App zeigt ausschließlich an, was in der geladenen Excel-Datei steht. Für Richtigkeit, Vollständigkeit und Aktualität der Anzeige und der Kalendereinträge wird keine Gewähr übernommen. Maßgeblich ist immer der offizielle Schichtplan. Änderungen erscheinen erst, wenn du die aktuelle Datei neu lädst. Bereits in deinen Kalender übernommene Termine werden nicht automatisch angepasst.</p>
