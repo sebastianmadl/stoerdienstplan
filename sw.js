@@ -1,7 +1,7 @@
 /* Service Worker: macht die App installierbar und offline nutzbar.
    Immer zuerst aus dem Netz laden (so kommen Updates sofort an), nur ohne Netz aus dem Zwischenspeicher.
    Zwischengespeichert werden nur die Seite selbst, ihre Symbole und das Logo, keine Plan-Daten. */
-const CACHE = 'sd-app-v1';
+const CACHE = 'sd-app-v2';
 const CORE = ['./', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-32.png'];
 
 self.addEventListener('install', e => {
