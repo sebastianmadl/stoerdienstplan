@@ -19,7 +19,9 @@
     --bg:#eef0f0; --card:#fff; --text:#1d2d3e; --muted:#5b6b78; --line:#e1e5e8; --radius:14px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);
+  /* Grundfarbe der Seite ist das Grün (iOS färbt damit den Bereich um die Statusleiste), das Hellgrau liegt als Fläche darüber */
+  html{background-color:var(--green);background-image:linear-gradient(var(--bg),var(--bg))}
+  body{margin:0;color:var(--text);
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     -webkit-font-smoothing:antialiased;padding-bottom:150px}
   header{background:var(--green);color:#fff;display:flex;align-items:center;gap:14px;
@@ -112,7 +114,8 @@
   /* ---------- Startbildschirm ---------- */
   body.splashing{overflow:hidden}
   body.splashing header .logo{visibility:hidden}
-  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
+  /* + safe-area-inset-top: als installierte App meldet iOS die Höhe um die Statusleiste zu kurz, sonst bliebe unten ein Streifen frei */
+  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;height:calc(100dvh + env(safe-area-inset-top));background:var(--green);color:#fff;z-index:100;overflow:hidden;
     transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
   #splash.gone{opacity:0}
   .s-load{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid rgba(255,255,255,.3);
@@ -146,11 +149,14 @@
   .pv{position:fixed;inset:0;z-index:200;background:rgba(8,24,28,.5);display:flex;align-items:flex-end;justify-content:center;
     opacity:0;transition:opacity .3s}
   .pv.open{opacity:1}
+  .pv::before{content:"";position:fixed;left:0;right:0;top:100%;height:200px;background:inherit}
+  .pv-sheet{position:relative}
+  .pv-sheet::after{content:"";position:absolute;left:0;right:0;top:100%;height:200px;background:#fff}
   .pv-sheet{background:#fff;color:var(--text);width:100%;max-width:600px;display:flex;flex-direction:column;
     max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));border-radius:20px 20px 0 0;
     transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
   .pv.open .pv-sheet{transform:none}
-  @media (min-width:700px){.pv{align-items:center}.pv-sheet{border-radius:20px;max-height:88vh}}
+  @media (min-width:700px){.pv{align-items:center}.pv-sheet{border-radius:20px;max-height:88vh}.pv-sheet::after{display:none}}
   .pv-body{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:22px 22px 10px}
   .pv-body h3{font-size:20px;margin:0 0 8px}
   .pv-body h4{font-size:15px;margin:18px 0 5px}
@@ -170,7 +176,7 @@
     border-top:1.5px solid color-mix(in srgb,var(--green) 45%,#fff)}
   .sign .bar{display:inline-block;width:1.5px;height:1.05em;margin:0 9px;vertical-align:-.15em;
     background:color-mix(in srgb,var(--green) 55%,#fff)}
-  #bye{position:fixed;inset:0;z-index:300;background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;
+  #bye{position:fixed;inset:0;z-index:300;background:var(--green);box-shadow:0 200px 0 var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;
     justify-content:center;text-align:center;padding:24px 28px calc(env(safe-area-inset-bottom) + 24px);animation:fadein .35s both}
   #bye .bye-logo{width:min(70vw,300px);margin-bottom:34px}
   #bye .bye-logo svg{width:100%;height:auto;display:block}
