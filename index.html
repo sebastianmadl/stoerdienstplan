@@ -154,7 +154,7 @@
 
 <script>
 const $ = id => document.getElementById(id);
-const STORE = 'sd_plan_v2';
+const STORE = 'sd_plan_v3';
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
 let DATA = null, showPast = false;
 
@@ -192,7 +192,6 @@ function parseWorkbook(wb){
     const site = (rows.slice(0,hi).flat().find(v => typeof v === 'string' && v.trim()) || sheetName).trim();
     const label = site.charAt(0) + site.slice(1).toLowerCase();
     sites.push(label);
-    const satTeam = {};
     for (const r of rows.slice(hi+1)){
       const v = r[cDate];
       if (typeof v !== 'number') continue;
@@ -200,13 +199,8 @@ function parseWorkbook(wb){
       const date = iso(D(p.y,p.m,p.d));
       const shift = String(r[cShift] ?? '').trim();
       const time = String(r[cTime] ?? '').replace(/\s*Uhr$/,'').replace(/\s*-\s*/,'–').trim();
-      let names = cNames.map(c => r[c]).filter(n => typeof n === 'string' && n.trim() && n.trim() !== 'Name auswählen')
+      const names = cNames.map(c => r[c]).filter(n => typeof n === 'string' && n.trim() && n.trim() !== 'Name auswählen')
         .map(n => n.trim().replace(/\s+/g,' '));
-      // Früh/Spät laufen Mo–So: ist der Sonntag komplett leer, gilt das Team vom Samstag
-      const dow = D(p.y,p.m,p.d).getUTCDay();
-      if (!names.length && dow === 0 && (shift === 'Früh' || shift === 'Spät'))
-        names = satTeam[shift + iso(addDays(D(p.y,p.m,p.d),-1))] || [];
-      if (dow === 6) satTeam[shift + date] = names;
       for (const n of names) shifts.push([n, date, shift, time, label]);
     }
   }
