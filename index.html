@@ -73,6 +73,8 @@
   .hits .none{padding:11px 14px;color:var(--muted);font-size:14px}
   .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-size:13px;color:var(--muted)}
   .meta a{white-space:nowrap}
+  .meta .sm{display:none}
+  @media (max-width:419px){.meta .lg{display:none}.meta .sm{display:inline}}
   @media (max-width:389px){.meta{font-size:12px}}
   .meta a,.link{color:var(--green);text-decoration:none;font-weight:600;cursor:pointer}
   .stats{display:flex;gap:10px;margin-bottom:14px}
@@ -646,9 +648,9 @@ function show(data){
   $('loadView').classList.add('hidden'); $('planView').classList.remove('hidden');
   $('site').innerHTML = '<option value="">Alle Servicestationen</option>' + data.sites.map(s => `<option>${esc(s)}</option>`).join('');
   const st = data.stand ? new Date(data.stand) : null;
-  $('source').textContent = st && !isNaN(st)
-    ? `Dokumentenstand: ${st.toLocaleDateString('de-AT', {day:'2-digit', month:'2-digit', year:'numeric'})}, ${st.toLocaleTimeString('de-AT', {hour:'2-digit', minute:'2-digit'})}`
-    : `${data.names.length} Mitarbeiter · ${data.sites.length} Servicestationen`;
+  if (st && !isNaN(st)) $('source').innerHTML = `<span class="lg">Dokumentenstand</span><span class="sm">Stand</span>: `
+    + `${st.toLocaleDateString('de-AT', {day:'2-digit', month:'2-digit', year:'numeric'})}, ${st.toLocaleTimeString('de-AT', {hour:'2-digit', minute:'2-digit'})} Uhr`;
+  else $('source').textContent = `${data.names.length} Mitarbeiter · ${data.sites.length} Servicestationen`;
   let saved = null, savedSite = null;
   try { saved = localStorage.getItem('sd_name'); savedSite = localStorage.getItem('sd_site'); } catch(e){}
   if (savedSite && data.sites.includes(savedSite)) $('site').value = savedSite;
