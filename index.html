@@ -447,7 +447,9 @@ function parseWorkbook(wb){
   }
   if (!shifts.length) throw new Error('Keine Schichten gefunden. Ist das der richtige Schichtplan?');
   const names = [...new Set(shifts.map(s => s[0]))].sort((a,b) => a.localeCompare(b,'de'));
-  return {shifts, names, sites, loaded: new Date().toISOString()};
+  // Dokumentenstand = Zeitpunkt, zu dem die Excel zuletzt gespeichert wurde (Dateieigenschaft, in der Tabelle selbst steht kein Stand)
+  const mod = wb.Props && wb.Props.ModifiedDate, md = mod ? new Date(mod) : null;
+  return {shifts, names, sites, loaded: new Date().toISOString(), stand: md && !isNaN(md) ? md.toISOString() : null};
 }
 
 /* ---------- Blöcke bilden: gleiche Schicht an aufeinanderfolgenden Tagen in derselben KW ---------- */
@@ -643,7 +645,10 @@ function show(data){
   for (const s of data.shifts) (SITES_OF[s[0]] ??= []).includes(s[4]) || SITES_OF[s[0]].push(s[4]);
   $('loadView').classList.add('hidden'); $('planView').classList.remove('hidden');
   $('site').innerHTML = '<option value="">Alle Servicestationen</option>' + data.sites.map(s => `<option>${esc(s)}</option>`).join('');
-  $('source').textContent = `${data.names.length} Mitarbeiter · ${data.sites.length} Servicestationen`;
+  const st = data.stand ? new Date(data.stand) : null;
+  $('source').textContent = st && !isNaN(st)
+    ? `Dokumentenstand: ${st.toLocaleDateString('de-AT', {day:'2-digit', month:'2-digit', year:'numeric'})}`
+    : `${data.names.length} Mitarbeiter · ${data.sites.length} Servicestationen`;
   let saved = null, savedSite = null;
   try { saved = localStorage.getItem('sd_name'); savedSite = localStorage.getItem('sd_site'); } catch(e){}
   if (savedSite && data.sites.includes(savedSite)) $('site').value = savedSite;
