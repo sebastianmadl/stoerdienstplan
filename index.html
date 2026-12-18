@@ -21,7 +21,12 @@
   .logo svg{height:22px;width:auto;display:block}
   .logo .fallback{font-weight:700;font-size:21px;letter-spacing:.3px}
   .sep{width:1px;height:28px;background:rgba(255,255,255,.55)}
-  header h1{font-size:17px;font-weight:600;margin:0}
+  header h1{font-size:17px;font-weight:600;margin:0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .quit{margin-left:auto;flex:none;display:flex;align-items:center;gap:6px;font:inherit;font-size:14px;font-weight:600;color:#fff;
+    background:rgba(255,255,255,.16);border:0;border-radius:20px;padding:7px 12px 7px 9px;cursor:pointer}
+  .quit:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  @media (max-width:479px){.quit{padding:7px}.quit span{display:none}}
+  @media (max-width:419px){header{gap:10px;padding-left:16px;padding-right:16px}.logo,.logo svg{height:18px}}
   main{max-width:640px;margin:0 auto;padding:22px 16px}
   h2{font-size:20px;margin:4px 4px 14px;font-weight:700}
   .card{background:var(--card);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;
@@ -140,6 +145,17 @@
     background:var(--green);color:#fff}
   .pv-btn.sec{background:#eef0f1;color:var(--text)}
   .pv-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:2px}
+  .sign{margin:18px 0 6px}
+  .sign i{display:block;font-family:"Snell Roundhand","Segoe Script","Brush Script MT","Dancing Script",cursive;font-style:normal;
+    font-size:28px;line-height:1.2;color:#1d3a6e;padding:0 2px 4px;border-bottom:1px solid #b9c2c9;max-width:260px}
+  .sign small{display:block;font-size:12px;color:var(--muted);margin-top:5px}
+  #bye{position:fixed;inset:0;z-index:300;background:var(--green);color:#fff;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;padding:24px 28px calc(env(safe-area-inset-bottom) + 24px);animation:fadein .35s both}
+  #bye .bye-logo{width:min(70vw,300px);margin-bottom:34px}
+  #bye .bye-logo svg{width:100%;height:auto;display:block}
+  #bye .bye-logo .fallback{font-weight:700;font-size:34px;letter-spacing:1px}
+  #bye b{font-size:24px;margin:14px 0 8px}
+  #bye p{font-size:15px;line-height:1.5;opacity:.88;margin:0 0 30px;max-width:340px}
   .pv-err{text-align:center;padding:34px 24px 14px}
   .pv-err b{display:block;font-size:19px;margin:12px 0 8px}
   .pv-err p{font-size:15px;line-height:1.5;color:#33434f;margin:0}
@@ -157,6 +173,10 @@
   <div class="logo" id="logo"><span class="fallback">ENERCON</span></div>
   <div class="sep"></div>
   <h1>Stördienstplan</h1>
+  <button class="quit" id="quit" type="button" title="App beenden" aria-label="App beenden">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+    <span>Beenden</span>
+  </button>
 </header>
 
 <main>
@@ -234,7 +254,7 @@
         <li>die zuletzt gewählte Servicestation und den gewählten Namen,</li>
         <li>deine Zustimmung zu diesen Hinweisen.</li>
       </ul>
-      <p>Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit über „Datenschutz &amp; Hinweise“ → „Lokale Daten löschen“ oder in den Einstellungen deines Browsers entfernen. Auf Geräten, die auch andere benutzen, lösche sie bitte nach der Nutzung.</p>
+      <p>Diese Daten verlassen dein Gerät nicht. Mit „Beenden“ oben rechts löschst du sie jederzeit vollständig, auch deine Zustimmung. Alternativ geht das in den Einstellungen deines Browsers. Auf Geräten, die auch andere benutzen, beende die App bitte nach der Nutzung.</p>
 
       <h4>3. Verbindungen zu anderen Diensten</h4>
       <p>Für den Betrieb werden Verbindungen zu folgenden Anbietern aufgebaut. Dabei werden technisch notwendige Daten wie deine IP-Adresse und Browser-Informationen übertragen, aber keine Inhalte der Excel-Datei:</p>
@@ -255,6 +275,7 @@
       <p>Die Nutzung ist freiwillig und erfolgt auf eigene Verantwortung. Eine Haftung für Schäden, die aus der Nutzung der App oder aus fehlerhaften, fehlenden oder veralteten Einträgen entstehen, ist ausgeschlossen, soweit das gesetzlich zulässig ist.</p>
 
       <p class="stand">Mit „Akzeptieren“ bestätigst du, dass du diese Hinweise gelesen hast und ihnen zustimmst. Stand: Dezember 2026</p>
+      <div class="sign"><i>Sebastian Madl</i><small>Sebastian Madl · Ersteller des Stördienstplans</small></div>
     </div>
     <div class="pv-err hidden" id="pvErr">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -265,9 +286,17 @@
       <button class="pv-btn sec" id="pvNo" type="button">Ablehnen</button>
       <button class="pv-btn" id="pvYes" type="button">Akzeptieren</button>
     </div>
+    <div class="pv-err hidden" id="pvQuit">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.3 6.8a8 8 0 1 0 11.4 0"/></svg>
+      <b>App beenden?</b>
+      <p>Alle Daten dieser App werden von diesem Gerät gelöscht: der eingelesene Plan, deine Auswahl und deine Zustimmung. Beim nächsten Start wählst du die Excel neu aus und stimmst den Hinweisen erneut zu. Bereits heruntergeladene Kalenderdateien und Termine in deinem Kalender bleiben erhalten.</p>
+    </div>
     <div class="pv-actions hidden" id="pvInfo">
-      <button class="pv-btn sec" id="pvDel" type="button">Lokale Daten löschen</button>
       <button class="pv-btn" id="pvClose" type="button">Schließen</button>
+    </div>
+    <div class="pv-actions hidden" id="pvQuitAct">
+      <button class="pv-btn sec" id="pvQuitNo" type="button">Abbrechen</button>
+      <button class="pv-btn" id="pvQuitYes" type="button">Beenden</button>
     </div>
     <div class="pv-actions hidden" id="pvReload">
       <button class="pv-btn" id="pvNow" type="button">Jetzt neu laden</button>
@@ -528,9 +557,11 @@ let pvMode = '';
 function openPv(mode){
   pvMode = mode;
   const pv = $('pv');
-  $('pvBody').classList.remove('hidden'); $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
+  $('pvBody').classList.toggle('hidden', mode === 'quit'); $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
   $('pvAsk').classList.toggle('hidden', mode !== 'ask');
   $('pvInfo').classList.toggle('hidden', mode !== 'info');
+  $('pvQuit').classList.toggle('hidden', mode !== 'quit');
+  $('pvQuitAct').classList.toggle('hidden', mode !== 'quit');
   pv.classList.remove('hidden'); $('pvBody').scrollTop = 0;
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => requestAnimationFrame(() => pv.classList.add('open')));
@@ -554,11 +585,26 @@ $('pvNo').onclick = () => {
 $('pvNow').onclick = () => location.reload();
 $('pvLink').onclick = e => { e.preventDefault(); openPv('info'); };
 $('pvClose').onclick = closePv;
-$('pv').onclick = e => { if (e.target === $('pv') && pvMode === 'info') closePv(); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && pvMode === 'info') closePv(); });
-$('pvDel').onclick = () => {
-  if (!confirm('Alle auf diesem Gerät gespeicherten Daten der App löschen (Plan, Auswahl, Zustimmung)?')) return;
-  clearLocal(); location.reload();
+$('pv').onclick = e => { if (e.target === $('pv') && (pvMode === 'info' || pvMode === 'quit')) closePv(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && (pvMode === 'info' || pvMode === 'quit')) closePv(); });
+
+/* ---------- App beenden: alle lokalen Daten inkl. Zustimmung löschen ---------- */
+$('quit').onclick = () => openPv('quit');
+$('pvQuitNo').onclick = closePv;
+$('pvQuitYes').onclick = () => {
+  clearLocal();
+  DATA = null; $('list').innerHTML = ''; $('name').innerHTML = ''; $('hits').innerHTML = '';
+  closePv(); appParts().forEach(e => e.inert = true);
+  const bye = document.createElement('div'); bye.id = 'bye';
+  bye.innerHTML = `<div class="bye-logo"></div>
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.5 3 3 6-6.5"/></svg>
+    <b>App beendet</b>
+    <p>Alle Daten dieser App wurden von diesem Gerät gelöscht, auch deine Zustimmung. Du kannst das Fenster jetzt schließen.</p>
+    <button class="s-start" type="button">Neu starten</button>`;
+  const logo = bye.querySelector('.bye-logo');
+  if (LOGO) logo.append(LOGO.headerSvg.cloneNode(true)); else logo.innerHTML = '<span class="fallback">ENERCON</span>';
+  bye.querySelector('button').onclick = () => location.reload();
+  document.body.append(bye);
 };
 
 /* ---------- Logo von Wikimedia: Grün auslesen → Header-Farbe, Logo selbst weiß ---------- */
