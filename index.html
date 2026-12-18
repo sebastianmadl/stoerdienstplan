@@ -109,6 +109,14 @@
   .stat{flex:1;background:var(--card);border-radius:var(--radius);padding:14px 16px;
     box-shadow:0 0 0 1px rgba(0,0,0,.04),0 2px 6px rgba(0,0,0,.05)}
   .stat b{display:block;font-size:24px;color:var(--green)}
+  .stat-btn{position:relative;font:inherit;text-align:left;border:0;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .stat-btn:active{background:var(--green-light)}
+  .stat-btn:disabled{cursor:default}
+  .stat-btn:disabled .more{display:none}
+  .stat-btn .more{position:absolute;top:12px;right:12px;color:var(--green)}
+  .stat-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:2px}
+  .pop-b.nx .when{margin:12px 18px 4px;padding:10px 14px;border-radius:10px;background:var(--green-light);color:var(--green);font-weight:700;font-size:15px}
+  .pop-b.nx .blk:first-of-type{border-top:0}
   .stat span{font-size:13px;color:var(--muted)}
   .week{padding:0;overflow:hidden}
   .week-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#f7f9f9;border-bottom:1px solid var(--line)}
@@ -427,6 +435,17 @@
   </div>
 </div>
 
+<div class="pop hidden" id="nxPop" role="dialog" aria-modal="true" aria-labelledby="nxTitle">
+  <div class="pop-box">
+    <div class="pop-h">
+      <div><b id="nxTitle">Nächster Dienst</b><small id="nxSub"></small></div>
+      <button type="button" class="pop-x" id="nxClose" aria-label="Schließen">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="pop-b nx" id="nxBody"></div>
+  </div>
+</div>
+
 <div class="pop hidden" id="abPop" role="dialog" aria-modal="true" aria-label="Über diese App">
   <div class="pop-box about">
       <div class="about-top"><button type="button" class="pop-x light" id="abClose" aria-label="Schließen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="about-logo" id="aboutLogo"></div><div class="about-name">Stördienstplan</div></div>
@@ -525,7 +544,8 @@
       </div>
       <div class="stats">
         <div class="stat"><b id="count">0</b><span>Diensttage ab heute</span></div>
-        <div class="stat"><b id="next">–</b><span>Nächster Dienst</span></div>
+        <button type="button" class="stat stat-btn" id="nextBtn" aria-haspopup="dialog"><b id="next">–</b><span>Nächster Dienst</span>
+          <svg class="more" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></button>
       </div>
       <a class="toggle link" id="pastToggle"></a>
       <div id="list"></div>
@@ -932,6 +952,9 @@ function render(){
   $('count').textContent = days.size;
   const nx = future[0];
   $('next').textContent = nx ? `KW ${isoWeek(nx.start).week}` : '–';
+  // alle Dienste der Woche des nächsten Dienstes, für das Fenster „Nächster Dienst“
+  NEXT = nx ? future.filter(b => { const a = isoWeek(b.start), z = isoWeek(nx.start); return a.year === z.year && a.week === z.week; }) : [];
+  $('nextBtn').disabled = !nx;
   const pastCount = blocks.length - future.length;
   $('pastToggle').classList.toggle('hidden', !pastCount);
   $('pastToggle').textContent = showPast ? 'Vergangene Dienste ausblenden' : `Vergangene Dienste anzeigen (${pastCount})`;
@@ -1089,7 +1112,7 @@ const closeWeekPop = () => closePop($('wkPop'));
 $('calList').addEventListener('click', e => { const b = e.target.closest('.othst'); if (b){ e.stopPropagation(); openWeekPop(b.dataset.wk); } });
 $('wkClose').onclick = closeWeekPop;
 $('wkPop').onclick = e => { if (e.target === $('wkPop')) closeWeekPop(); };
-addEventListener('keydown', e => { if (e.key === 'Escape'){ closeWeekPop(); closePop($('abPop')); closeStMenu(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape'){ closeWeekPop(); closePop($('abPop')); closePop($('nxPop')); closeStMenu(); } });
 $('calPast').onclick = () => { calPast = !calPast; renderCal(); };
 
 /* ---------- Reiter unten ---------- */
@@ -1146,7 +1169,7 @@ $('mIcs').onclick = () => {
 /* ---------- Ablauf ---------- */
 const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 let SITES_OF = {};
-let CUR = ''; // bestätigter Name; das Auswahlfeld kann vorher schon einen anderen zeigen
+let CUR = '', NEXT = []; // bestätigter Name; das Auswahlfeld kann vorher schon einen anderen zeigen
 function filteredNames(){
   const site = $('site').value, q = norm($('q').value.trim());
   return DATA.names.filter(n => (!site || SITES_OF[n].includes(site)) &&
@@ -1191,6 +1214,18 @@ function confirmName(){
   render(); setSel(false); scrollTo(0, 0); tipState(); keepData();
 }
 $('nameOk').onclick = confirmName;
+$('nextBtn').onclick = () => {
+  if (!NEXT.length) return;
+  const nx = NEXT[0], w = isoWeek(nx.start), mon = mondayOf(nx.start), sun = addDays(mon, 6);
+  const diff = Math.round((nx.start - today) / 864e5);
+  $('nxSub').textContent = `KW ${w.week} · ${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}`;
+  $('nxBody').innerHTML = `<div class="when">${nx.start <= today ? 'Läuft gerade' : diff === 1 ? 'Beginnt morgen' : `Beginnt in ${diff} Tagen`} · ${WD[nx.start.getUTCDay()]} ${fmt(nx.start)}${nx.start.getUTCFullYear()}</div>`
+    + NEXT.map(b => `<div class="blk">${chipHtml(b.shift)}<div class="det-in">${detailHtml(b, CUR)}</div>${IS_ANDROID ? `<a class="gcal" href="${gcalUrl(b)}" target="_blank" rel="noopener" title="In Google Kalender">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></a>` : ''}</div>`).join('');
+  openPop($('nxPop'));
+};
+$('nxClose').onclick = () => closePop($('nxPop'));
+$('nxPop').onclick = e => { if (e.target === $('nxPop')) closePop($('nxPop')); };
 // Auswahl ein-/ausklappen: offen, solange kein Name gewählt ist; nach der Wahl klappt sie zu
 function setSel(open){
   $('selHead').classList.toggle('open', open); $('selHead').setAttribute('aria-expanded', open);
