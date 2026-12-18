@@ -708,10 +708,9 @@ function startSplash(logo){
 }
 
 function spin(r, svg){
-  // Windrad-Tempo: höchstens 20 Umdrehungen pro Minute (= 120°/s), 1⅓ Umdrehungen, je 0,7 s sanft anlaufen und auslaufen.
-  // Das Y ist dreizählig symmetrisch, nach 480° steht es wieder genau wie im Logo.
-  // Zeitplan bis „App starten“ erscheint, zusammen 6 s: 0,3 einblenden + 4,7 drehen + 0,1 Pause + 0,75 gleiten + 0,15
-  const VMAX = 20 * 360 / 60, TURNS = 480, RAMP = 0.7, SPIN = TURNS / VMAX + RAMP, t0 = performance.now(); // SPIN in s
+  // Windrad-Tempo: höchstens 20 Umdrehungen pro Minute (= 120°/s), 1 Umdrehung, je 0,7 s sanft anlaufen und auslaufen.
+  // Zeitplan bis „App starten“ erscheint, zusammen genau 5 s: 0,3 einblenden + 3,7 drehen + 0,1 Pause + 0,75 gleiten + 0,15
+  const VMAX = 20 * 360 / 60, TURNS = 360, RAMP = 0.7, SPIN = TURNS / VMAX + RAMP, t0 = performance.now(); // SPIN in s
   const angle = t => t < RAMP ? VMAX * t * t / (2 * RAMP)
     : t < SPIN - RAMP ? VMAX * (t - RAMP / 2)
     : TURNS - VMAX * (SPIN - t) * (SPIN - t) / (2 * RAMP);
