@@ -264,6 +264,23 @@
   .hx-h .more{color:var(--green);flex:none}
   .hx-d{padding:10px 14px;border-top:1px solid #e6eaec}
   .hx-d b{display:block;font-size:14px} .hx-d span,.hx-d small{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+  .hseg{position:sticky;top:-22px;z-index:2;display:flex;gap:4px;margin:10px -22px 4px;padding:10px 22px;background:#fff}
+  .hseg button{flex:1;font:inherit;font-size:14px;font-weight:700;color:var(--muted);background:#eef0f1;border:0;border-radius:999px;padding:9px 8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .hseg button.on{background:var(--green);color:#fff}
+  .hx .badge{font-size:12px}
+  .hx-st{padding:12px 14px 0;background:#fff}
+  .hx-pill{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--green);background:var(--green-light);border-radius:999px;padding:5px 10px 5px 8px}
+  .hx-st + .hx-h{margin-top:10px;border-top:1px solid #e6eaec}
+  .hx-c{display:flex;align-items:flex-start;gap:10px;padding:9px 14px;border-top:1px solid #e6eaec}
+  .hx-c .shift{margin-top:2px}
+  .hx-c span:not(.shift){display:block;font-size:12px;color:var(--muted)} .hx-c b{display:block;font-size:14px;margin-top:1px}
+  .hx-c i{font-style:normal}
+  .hx-o{display:flex;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid #e6eaec;background:#f7f9f9;color:var(--green);font-size:14px;font-weight:700}
+  .hx-o span{flex:1}
+  .hx-menu{padding:4px 0;max-width:260px;box-shadow:0 8px 24px rgba(8,24,28,.12)}
+  .hx-menu .grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);padding:8px 12px 2px}
+  .hx-menu .row{display:flex;align-items:center;gap:10px;padding:8px 12px;font-size:15px;font-weight:600}
+  .hx-menu .row svg{color:var(--green);flex:none} .hx-menu .row span{flex:1} .hx-menu .row.on{color:var(--green)}
   .hx-me{color:var(--green);background:var(--green-light);border-radius:5px;padding:1px 5px;font-weight:600}
   .pop-box.about{display:block;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;max-width:440px}
   .about-top{position:relative;background:var(--green);color:#fff;text-align:center;padding:34px 20px 26px}
@@ -540,12 +557,18 @@
     </div>
     <div class="pv-body help hidden" id="pvHelp">
       <h3>Anleitung</h3>
-      <p class="lead">Die App zeigt dir deine Stördienste aus dem Schichtplan und trägt sie auf Wunsch in deinen Kalender ein. Alles passiert nur auf deinem Gerät.</p>
+      <div class="hseg" role="tablist" aria-label="Kategorie">
+        <button type="button" role="tab" class="on" data-h="mine" aria-selected="true">Mein Plan</button>
+        <button type="button" role="tab" data-h="cal" aria-selected="false">Stördienstkalender</button>
+      </div>
+
+      <div class="hpane" id="hMine">
+      <p class="lead">Deine eigenen Stördienste pro Kalenderwoche, mit Export in deinen Kalender. Alles passiert nur auf deinem Gerät.</p>
 
       <h4>1. Plan laden</h4>
       <ul>
         <li>Im Windtranet bzw. im SharePoint nach <b>„Schichtplan“</b> suchen, auf den jeweiligen Plan tippen und <b>„In Dateien speichern“</b> wählen.</li>
-        <li>In der App auf das Feld <b>„Excel-Datei auswählen“</b> tippen und die gespeicherte Datei öffnen.</li>
+        <li>In der App auf <b>„Excel-Datei auswählen“</b> tippen und die gespeicherte Datei öffnen.</li>
         <li>Die App liest beide Arten des Plans: den Schichtplan mit einer Zeile pro Tag und den Wochenplan mit einer Zeile pro Kalenderwoche.</li>
         <li>Der Plan bleibt auf dem Gerät gespeichert. Beim nächsten Öffnen ist er sofort da.</li>
       </ul>
@@ -558,35 +581,24 @@
         <li><b>„Dokumentenstand“</b> zeigt, wann die Excel zuletzt gespeichert wurde. Mit <b>„Andere Datei“</b> lädst du einen neueren Plan.</li>
       </ul>
 
-      <h4>3. Mein Plan</h4>
-      <p>Jede Karte ist eine Kalenderwoche mit deinen Diensten. Beispiel:</p>
+      <h4>3. Deine Wochen</h4>
+      <p>Jede Karte ist eine Kalenderwoche mit deinen Diensten. So sieht eine ausgeklappte Woche aus:</p>
       <div class="hx">
         <div class="hx-h"><div class="kw"><small>KW</small>12</div>
           <div><b>15.03. – 21.03.2027</b><div class="chips"><span class="shift s-Früh">Früh</span></div></div>
-          <svg class="more" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></div>
+          <svg class="more" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
         <div class="hx-d"><b>Mo – Fr · 15.03. – 19.03.</b><span>06:00–14:30 Uhr · Musterstadt</span><small>mit Max Mustermann</small></div>
         <div class="hx-d"><b>Sa – So · 20.03. – 21.03.</b><span>07:00–15:30 Uhr · Musterstadt</span><small>mit Anton Horvath</small></div>
       </div>
       <ul>
         <li>Die farbigen Felder zeigen die Schicht: <span class="shift s-Früh">Früh</span> <span class="shift s-Tag">Tag</span> <span class="shift s-Spät">Spät</span></li>
         <li>Auf eine Woche tippen (Symbol <b>ⓘ</b>) klappt die Einzelheiten aus: Tage, Uhrzeit, Servicestation und die Kollegen, die mit dir eingeteilt sind.</li>
-        <li>Wechseln Uhrzeit oder Kollegen in der Woche, steht jeder Abschnitt getrennt da.</li>
+        <li>Wechseln Uhrzeit oder Kollegen in der Woche, steht jeder Abschnitt getrennt da. Hat eine Woche mehrere Schichten, steht beim Abschnitt die passende Schicht dabei.</li>
         <li><b>„Diensttage ab heute“</b> zählt deine kommenden Diensttage, <b>„Nächster Dienst“</b> nennt die nächste Kalenderwoche.</li>
-        <li>Vergangene Dienste sind ausgeblendet und lassen sich über den Link <b>„Vergangene Dienste anzeigen“</b> unter den Zahlen einblenden.</li>
+        <li>Vergangene Dienste sind ausgeblendet und lassen sich über <b>„Vergangene Dienste anzeigen“</b> unter den Zahlen einblenden.</li>
       </ul>
 
-      <h4>4. Stördienstkalender</h4>
-      <ul>
-        <li>Unten auf den Reiter <b>„Stördienstkalender“</b> tippen. Er zeigt alle Teams einer Servicestation pro Kalenderwoche.</li>
-        <li>Die aktuelle Woche ist ausgeklappt, andere Wochen öffnest du durch Antippen.</li>
-        <li>Dein eigener Name ist <span class="hx-me">grün hinterlegt</span>.</li>
-        <li>Ein Tipp auf den <b>Stationsnamen</b> unter der Überschrift öffnet die Stationsauswahl. Deine eigene Station steht dort ganz oben. Enthält der Plan nur eine Station, gibt es nichts auszuwählen.</li>
-        <li>In einer ausgeklappten Woche zeigt <b>„Andere Stationen“</b> in einem Fenster dieselbe Woche bei allen anderen Servicestationen.</li>
-        <li>Die Schichten stehen in der Reihenfolge Früh, Tag, Spät.</li>
-        <li>Vergangene Wochen blendest du über den Link über der Liste ein.</li>
-      </ul>
-
-      <h4>5. In den Kalender eintragen</h4>
+      <h4>4. In den Kalender eintragen</h4>
       <ul>
         <li>Menü <b>☰</b> oben rechts öffnen und <b>„In Kalender eintragen“</b> wählen. Die App erstellt eine Kalenderdatei mit allen kommenden Diensten. Der Eintrag erscheint nur, wenn ein Name gewählt ist und es kommende Dienste gibt.</li>
         <li><b>iPhone:</b> Die Datei öffnet sich im Kalender. Dort <b>„Alle hinzufügen“</b> wählen und den gewünschten Kalender aussuchen.</li>
@@ -596,28 +608,65 @@
         <li>Ändert sich der Plan, trägt die App nichts automatisch nach. Neue Excel laden und erneut eintragen.</li>
       </ul>
 
-      <h4>6. App installieren</h4>
+      <h4>5. Das Menü ☰</h4>
       <ul>
-        <li>Im Menü <b>„App installieren“</b> wählen. Danach liegt die App mit eigenem Symbol auf dem Startbildschirm.</li>
-        <li><b>Android:</b> Der Browser fragt direkt nach, mit <b>„Installieren“</b> bestätigen.</li>
-        <li><b>iPhone:</b> Die App zeigt die Schritte an: auf <b>Teilen</b> tippen und <b>„Zum Home-Bildschirm“</b> wählen.</li>
-        <li>In der installierten App fehlt der Eintrag im Menü, weil sie schon installiert ist.</li>
-      </ul>
-
-      <h4>7. Daten löschen</h4>
-      <ul>
-        <li>Im Menü <b>„Daten löschen“</b> entfernt den geladenen Plan, deine Auswahl und deine Zustimmung von diesem Gerät.</li>
-        <li>Bereits eingetragene Kalendertermine bleiben im Kalender und müssen dort gelöscht werden.</li>
+        <li><b>App installieren:</b> legt die App mit eigenem Symbol auf den Startbildschirm. Auf Android fragt der Browser direkt nach. Am iPhone zeigt die App die Schritte: <b>Teilen</b> → <b>„Zum Home-Bildschirm“</b>. In der installierten App fehlt der Eintrag.</li>
+        <li><b>Anleitung:</b> diese Seite.</li>
+        <li><b>Über diese App:</b> wer die App erstellt hat, mit Verknüpfung zu <b>„Datenschutz &amp; Hinweise“</b>.</li>
+        <li><b>Daten löschen:</b> entfernt den geladenen Plan, deine Auswahl und deine Zustimmung von diesem Gerät. Bereits eingetragene Kalendertermine bleiben im Kalender.</li>
       </ul>
 
       <h4>Gut zu wissen</h4>
       <ul>
         <li>Die App zeigt nur, was in der Excel steht. Leere Tage bleiben leer. Maßgeblich ist immer der offizielle Schichtplan.</li>
-        <li>Die Excel wird nirgends hochgeladen. Mehr dazu unter <b>„Datenschutz &amp; Hinweise“</b> ganz unten.</li>
-        <li>Die Startanimation lässt sich durch Antippen überspringen.</li>
-        <li>Zoomen ist in der App abgeschaltet.</li>
-        <li>Unter <b>„Über diese App“</b> im Menü steht, wer die App erstellt hat.</li>
+        <li>Die Excel wird nirgends hochgeladen. Mehr dazu unter <b>„Datenschutz &amp; Hinweise“</b>.</li>
+        <li>Die Startanimation lässt sich durch Antippen überspringen. Zoomen ist in der App abgeschaltet.</li>
       </ul>
+      </div>
+
+      <div class="hpane hidden" id="hCal">
+      <p class="lead">Alle Teams einer Servicestation pro Kalenderwoche. Du öffnest ihn unten über den Reiter <b>„Stördienstkalender“</b>.</p>
+
+      <h4>1. Übersicht</h4>
+      <div class="hx">
+        <div class="hx-st"><span class="hx-pill"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg>Musterstadt<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></div>
+        <div class="hx-h"><div class="kw"><small>KW</small>12</div>
+          <div><b>15.03. – 21.03.2027</b><div class="chips"><span class="badge">Diese Woche</span></div></div>
+          <svg class="more" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="currentColor"/><path d="M12 11v6M12 7.2v.1" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+        <div class="hx-c"><span class="shift s-Früh">Früh</span><div><span>Mo – So · 06:00–14:30 Uhr</span><b>Anton Horvath, <i class="hx-me">Max Mustermann</i></b></div></div>
+        <div class="hx-c"><span class="shift s-Tag">Tag</span><div><span>Mo – Fr · 07:00–15:30 Uhr</span><b>Max Müller, Eva Beispiel</b></div></div>
+        <div class="hx-c"><span class="shift s-Spät">Spät</span><div><span>Mo – So · 13:30–22:00 Uhr</span><b>Karl Probe, Lisa Muster</b></div></div>
+        <div class="hx-o"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Andere Stationen</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></div>
+      </div>
+      <ul>
+        <li>Die aktuelle Woche ist ausgeklappt, andere Wochen öffnest du durch Antippen. Eingeklappt steht dort, wie viele Teams eingeteilt sind.</li>
+        <li>Die Schichten stehen in der Reihenfolge Früh, Tag, Spät, daneben Uhrzeit und Namen.</li>
+        <li>Wechselt das Team in der Woche, zum Beispiel am Wochenende, steht jeder Abschnitt getrennt da.</li>
+        <li>Dein eigener Name ist <span class="hx-me">grün hinterlegt</span>.</li>
+        <li>Vergangene Wochen blendest du über <b>„Vergangene Wochen anzeigen“</b> über der Liste ein.</li>
+      </ul>
+
+      <h4>2. Station wechseln</h4>
+      <div class="hx hx-menu">
+        <div class="grp">Deine Station</div>
+        <div class="row on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Musterstadt</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div class="grp">Andere Servicestationen</div>
+        <div class="row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Beispieldorf</span></div>
+        <div class="row"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/></svg><span>Nordhausen</span></div>
+      </div>
+      <ul>
+        <li>Ein Tipp auf den <b>Stationsnamen</b> unter der Überschrift öffnet die Stationsauswahl.</li>
+        <li>Deine eigene Station steht ganz oben, die gewählte hat ein Häkchen.</li>
+        <li>Enthält der Plan nur eine Station, gibt es nichts auszuwählen.</li>
+      </ul>
+
+      <h4>3. Andere Stationen</h4>
+      <ul>
+        <li>In einer ausgeklappten Woche ganz unten auf <b>„Andere Stationen“</b> tippen.</li>
+        <li>Ein Fenster zeigt dieselbe Woche bei allen anderen Servicestationen, nach Station gruppiert. Deine eigene Station steht immer zuerst.</li>
+        <li>Schließen über das <b>X</b> oder durch Tippen neben das Fenster.</li>
+      </ul>
+      </div>
     </div>
     <div class="pv-err hidden" id="pvErr">
       <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
@@ -1224,7 +1273,13 @@ $('mAbout').onclick = () => {
 };
 $('abClose').onclick = () => closePop($('abPop'));
 $('abPop').onclick = e => { if (e.target === $('abPop')) closePop($('abPop')); };
-$('mHelp').onclick = () => { closeMenu(); openPv('help'); };
+function setHelp(cal){
+  document.querySelectorAll('.hseg button').forEach(b => { const on = (b.dataset.h === 'cal') === cal; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
+  $('hMine').classList.toggle('hidden', cal); $('hCal').classList.toggle('hidden', !cal);
+}
+document.querySelector('.hseg').onclick = e => { const b = e.target.closest('button[data-h]'); if (!b) return; setHelp(b.dataset.h === 'cal'); $('pvHelp').scrollTop = 0; };
+// die Anleitung öffnet bei der Kategorie, die gerade unten gewählt ist
+$('mHelp').onclick = () => { closeMenu(); setHelp(!$('viewCal').classList.contains('hidden') && !$('planView').classList.contains('hidden')); openPv('help'); };
 $('mInstall').onclick = async () => {
   closeMenu();
   if (installEvt){ const ev = installEvt; installEvt = null; ev.prompt(); try { await ev.userChoice; } catch(e){} return; }
