@@ -116,6 +116,11 @@
   /* ---------- Startbildschirm ---------- */
   body.splashing{overflow:hidden}
   body.splashing header .logo{visibility:hidden}
+  /* Während das Logo in die Kopfzeile fliegt, liegt die Kopfzeile durchsichtig über dem Startbildschirm,
+     damit Titel und Beenden-Knopf mit dem Logo einblenden und nicht erst danach aufspringen */
+  body.splashing header > :not(.logo){opacity:0}
+  body.flying header{z-index:102;background:transparent}
+  body.flying header > :not(.logo){opacity:1;transition:opacity .4s .3s}
   #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
     transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
   #splash.gone{opacity:0}
@@ -783,12 +788,12 @@ $('sStart').onclick = () => hasConsent() ? enterApp() : openPv('ask');
 
 function enterApp(){
   const sp = $('splash'); if (!sp || sp.dataset.out) return; sp.dataset.out = '1';
-  const done = () => { sp.remove(); document.body.classList.remove('splashing'); appParts().forEach(e => e.inert = false); };
+  const done = () => { sp.remove(); document.body.classList.remove('splashing','flying'); appParts().forEach(e => e.inert = false); };
   if (reduce) return done();
   const to = LOGO?.headerSvg.isConnected && $('sLogo').querySelector('svg') && LOGO.headerSvg.getBoundingClientRect();
   if (!to || !to.width){ document.body.classList.remove('splashing'); sp.classList.add('gone'); return setTimeout(done, 380); }
   const from = $('sLogo').getBoundingClientRect();
-  sp.classList.add('fly');
+  sp.classList.add('fly'); document.body.classList.add('flying');
   $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${to.width / from.width})`;
   sp.style.height = document.querySelector('header').offsetHeight + 'px';
   setTimeout(done, 720);
