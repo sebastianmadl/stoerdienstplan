@@ -88,17 +88,71 @@
   .busy{display:flex;align-items:center;justify-content:center;gap:10px;color:var(--muted);font-size:15px;padding:6px 0 2px}
   .spin{width:18px;height:18px;border:2.5px solid var(--green-light);border-top-color:var(--green);border-radius:50%;animation:rot .8s linear infinite}
   @keyframes rot{to{transform:rotate(360deg)}}
-  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);z-index:100;overflow:hidden;
-    transition:height .7s cubic-bezier(.65,0,.25,1),opacity .3s}
-  #splash .s-logo{position:fixed;z-index:101;left:50%;top:50%;width:min(72vw,320px);transform:translate(-50%,-50%);transform-origin:0 0}
-  #splash .s-logo svg{width:100%;height:auto;display:block}
-  #splash.fly .s-logo{transition:transform .7s cubic-bezier(.65,0,.25,1)}
-  #splash.gone{opacity:0}
+  .legal{text-align:center;font-size:13px;margin:22px 0 0}
+  /* ---------- Startbildschirm ---------- */
+  body.splashing{overflow:hidden}
   body.splashing header .logo{visibility:hidden}
+  #splash{position:fixed;inset:0 0 auto 0;height:100vh;height:100dvh;background:var(--green);color:#fff;z-index:100;overflow:hidden;
+    transition:height .7s cubic-bezier(.65,0,.25,1),opacity .35s}
+  #splash.gone{opacity:0}
+  .s-load{position:fixed;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid rgba(255,255,255,.3);
+    border-top-color:#fff;border-radius:50%;animation:rot .8s linear infinite,fadein .3s .4s both}
+  #splash:not(.loading) .s-load{display:none}
+  @keyframes fadein{from{opacity:0}}
+  #splash .s-logo{position:fixed;z-index:101;left:50%;top:50%;width:min(86vw,400px);transform:translate(-50%,-50%);transform-origin:0 0;
+    opacity:0;transition:top .8s cubic-bezier(.65,0,.25,1),opacity .4s}
+  #splash .s-logo svg{width:100%;height:auto;display:block}
+  #splash .s-logo .fallback{display:block;text-align:center;font-weight:700;font-size:40px;letter-spacing:1px}
+  #splash.ready .s-logo{opacity:1}
+  #splash.welcome .s-logo{top:34%}
+  #splash.fly .s-logo{transition:top .8s cubic-bezier(.65,0,.25,1),transform .7s cubic-bezier(.65,0,.25,1)}
+  .s-welcome{position:fixed;left:24px;right:24px;top:calc(34% + 56px);text-align:center;opacity:0;transform:translateY(14px);
+    transition:opacity .5s .35s,transform .5s .35s;pointer-events:none}
+  .s-welcome b{display:block;font-size:26px;letter-spacing:.2px}
+  .s-welcome span{display:block;font-size:15px;line-height:1.45;opacity:.85;margin-top:8px}
+  .s-actions{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;padding:0 24px calc(env(safe-area-inset-bottom) + 34px);
+    opacity:0;transform:translateY(24px);transition:opacity .5s .55s,transform .5s .55s;pointer-events:none}
+  .s-start{width:100%;max-width:420px;font:inherit;font-size:17px;font-weight:700;padding:16px;border:0;border-radius:12px;
+    background:#fff;color:var(--green);cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .s-start:focus-visible{outline:3px solid rgba(255,255,255,.6);outline-offset:3px}
+  #splash.welcome .s-welcome,#splash.welcome .s-actions{opacity:1;transform:none}
+  #splash.welcome .s-actions{pointer-events:auto}
+  #splash.fly .s-welcome,#splash.fly .s-actions,#splash.leaving .s-welcome,#splash.leaving .s-actions{opacity:0;transition:opacity .25s}
+  #splash.instant *{transition:none!important}
+  /* ---------- Datenschutz-Hinweis ---------- */
+  .pv{position:fixed;inset:0;z-index:200;background:rgba(8,24,28,.5);display:flex;align-items:flex-end;justify-content:center;
+    opacity:0;transition:opacity .3s}
+  .pv.open{opacity:1}
+  .pv-sheet{background:#fff;color:var(--text);width:100%;max-width:600px;display:flex;flex-direction:column;
+    max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px - env(safe-area-inset-top));border-radius:20px 20px 0 0;
+    transform:translateY(100%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .pv.open .pv-sheet{transform:none}
+  @media (min-width:700px){.pv{align-items:center}.pv-sheet{border-radius:20px;max-height:88vh}}
+  .pv-body{overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:22px 22px 10px}
+  .pv-body h3{font-size:20px;margin:0 0 8px}
+  .pv-body h4{font-size:15px;margin:18px 0 5px}
+  .pv-body p,.pv-body li{font-size:14px;line-height:1.5;color:#33434f;margin:0 0 6px}
+  .pv-body ul{margin:0 0 6px;padding-left:20px}
+  .pv-body .lead{font-size:15px;color:var(--text)}
+  .pv-body .stand{font-size:12px;color:var(--muted);margin-top:16px}
+  .pv-actions{display:flex;gap:10px;padding:12px 16px calc(env(safe-area-inset-bottom) + 14px);border-top:1px solid var(--line)}
+  .pv-btn{flex:1;font:inherit;font-size:16px;font-weight:600;border:0;border-radius:10px;padding:14px 10px;cursor:pointer;
+    background:var(--green);color:#fff}
+  .pv-btn.sec{background:#eef0f1;color:var(--text)}
+  .pv-btn:focus-visible{outline:3px solid color-mix(in srgb,var(--green) 40%,#fff);outline-offset:2px}
+  .pv-err{text-align:center;padding:34px 24px 14px}
+  .pv-err b{display:block;font-size:19px;margin:12px 0 8px}
+  .pv-err p{font-size:15px;line-height:1.5;color:#33434f;margin:0}
+  @media (prefers-reduced-motion: reduce){.pv,.pv-sheet{transition:none}}
 </style>
 </head>
 <body class="splashing">
-<div id="splash"><div class="s-logo" id="sLogo"></div></div>
+<div id="splash" class="loading">
+  <div class="s-load" aria-label="Wird geladen"></div>
+  <div class="s-logo" id="sLogo"></div>
+  <div class="s-welcome"><b>Stördienstplan</b><span>Deine Stördienste pro Kalenderwoche – auf Wunsch direkt in deinen Kalender.</span></div>
+  <div class="s-actions"><button class="s-start" id="sStart" type="button">App starten</button></div>
+</div>
 <header>
   <div class="logo" id="logo"><span class="fallback">ENERCON</span></div>
   <div class="sep"></div>
@@ -151,6 +205,7 @@
       <div>Wähle deinen Namen, um deine Dienste pro Kalenderwoche zu sehen.</div>
     </div>
   </section>
+  <div class="legal"><a class="link" id="pvLink" href="#">Datenschutz &amp; Hinweise</a></div>
 </main>
 
 <div class="footer hidden" id="footer">
@@ -160,6 +215,63 @@
       <span id="icsLabel">In Kalender eintragen</span>
     </button>
     <div class="hint" id="hint">Apple &amp; Samsung Kalender · ganztägige Termine (.ics)</div>
+  </div>
+</div>
+
+<div class="pv hidden" id="pv" role="dialog" aria-modal="true" aria-labelledby="pvTitle">
+  <div class="pv-sheet">
+    <div class="pv-body" id="pvBody">
+      <h3 id="pvTitle">Datenschutz &amp; Nutzungshinweise</h3>
+      <p class="lead">Bitte lies die folgenden Hinweise. Der Stördienstplan kann nur genutzt werden, wenn du ihnen zustimmst.</p>
+
+      <h4>1. Verarbeitung nur auf deinem Gerät</h4>
+      <p>Die Excel-Datei mit dem Schichtplan wird ausschließlich in deinem Browser auf deinem Gerät gelesen. Sie wird nicht hochgeladen, an keinen Server übertragen und von niemandem außer dir eingesehen. Es gibt kein Benutzerkonto, kein Tracking und keine Analyse-Tools.</p>
+
+      <h4>2. Was auf deinem Gerät gespeichert wird</h4>
+      <p>Damit du die Datei nicht jedes Mal neu auswählen musst, speichert die App im lokalen Speicher deines Browsers:</p>
+      <ul>
+        <li>den ausgelesenen Plan (Namen, Datum, Schicht, Uhrzeit, Servicestation),</li>
+        <li>die zuletzt gewählte Servicestation und den gewählten Namen,</li>
+        <li>deine Zustimmung zu diesen Hinweisen.</li>
+      </ul>
+      <p>Diese Daten verlassen dein Gerät nicht. Du kannst sie jederzeit über „Datenschutz &amp; Hinweise“ → „Lokale Daten löschen“ oder in den Einstellungen deines Browsers entfernen. Auf Geräten, die auch andere benutzen, lösche sie bitte nach der Nutzung.</p>
+
+      <h4>3. Verbindungen zu anderen Diensten</h4>
+      <p>Für den Betrieb werden Verbindungen zu folgenden Anbietern aufgebaut. Dabei werden technisch notwendige Daten wie deine IP-Adresse und Browser-Informationen übertragen, aber keine Inhalte der Excel-Datei:</p>
+      <ul>
+        <li><b>GitHub Pages</b> (GitHub, Inc.): stellt diese Seite bereit.</li>
+        <li><b>Wikimedia Commons</b> (Wikimedia Foundation): liefert das Logo.</li>
+        <li><b>SheetJS-CDN</b>: liefert die Programmbibliothek zum Lesen der Excel-Datei, nur wenn du eine Datei auswählst.</li>
+      </ul>
+      <p>Tippst du auf Android bei einem Dienst auf „+“, öffnet sich Google Kalender. Dabei werden Schicht, Datum, Uhrzeit und Servicestation dieses Dienstes an Google übermittelt, dein Name nicht. Die Kalenderdatei (.ics) wird nur auf dein Gerät heruntergeladen. Was dein Kalender danach damit macht, z. B. eine Synchronisation über iCloud, Samsung oder Google, richtet sich nach deinen eigenen Kalender-Einstellungen.</p>
+
+      <h4>4. Daten von Kolleginnen und Kollegen</h4>
+      <p>Der Schichtplan enthält Namen und Dienstzeiten anderer Personen. Verwende nur einen Schichtplan, den du offiziell erhalten hast, gib die Datei und ihre Inhalte nicht unbefugt weiter und nutze die App nur für deine eigene Dienstplanung.</p>
+
+      <h4>5. Keine Gewähr</h4>
+      <p>Die App zeigt ausschließlich an, was in der geladenen Excel-Datei steht. Für Richtigkeit, Vollständigkeit und Aktualität der Anzeige und der Kalendereinträge wird keine Gewähr übernommen. Maßgeblich ist immer der offizielle Schichtplan. Änderungen erscheinen erst, wenn du die aktuelle Datei neu lädst. Bereits in deinen Kalender übernommene Termine werden nicht automatisch angepasst.</p>
+
+      <h4>6. Haftung</h4>
+      <p>Die Nutzung ist freiwillig und erfolgt auf eigene Verantwortung. Eine Haftung für Schäden, die aus der Nutzung der App oder aus fehlerhaften, fehlenden oder veralteten Einträgen entstehen, ist ausgeschlossen, soweit das gesetzlich zulässig ist.</p>
+
+      <p class="stand">Mit „Akzeptieren“ bestätigst du, dass du diese Hinweise gelesen hast und ihnen zustimmst. Stand: Dezember 2026</p>
+    </div>
+    <div class="pv-err hidden" id="pvErr">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#b3261e" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
+      <b>Zustimmung abgelehnt</b>
+      <p>Ohne deine Zustimmung kann der Stördienstplan nicht genutzt werden. Die Seite wird in <span id="pvCount">5</span>&nbsp;Sekunden neu geladen.</p>
+    </div>
+    <div class="pv-actions" id="pvAsk">
+      <button class="pv-btn sec" id="pvNo" type="button">Ablehnen</button>
+      <button class="pv-btn" id="pvYes" type="button">Akzeptieren</button>
+    </div>
+    <div class="pv-actions hidden" id="pvInfo">
+      <button class="pv-btn sec" id="pvDel" type="button">Lokale Daten löschen</button>
+      <button class="pv-btn" id="pvClose" type="button">Schließen</button>
+    </div>
+    <div class="pv-actions hidden" id="pvReload">
+      <button class="pv-btn" id="pvNow" type="button">Jetzt neu laden</button>
+    </div>
   </div>
 </div>
 
@@ -404,8 +516,57 @@ $('file').onchange = async e => {
 };
 try { const s = JSON.parse(localStorage.getItem(STORE)); if (s?.shifts) show(s); } catch(e){}
 
+/* ---------- Datenschutz-Zustimmung ---------- */
+const CONSENT_V = '2026-12'; // bei inhaltlicher Änderung der Hinweise hochzählen → alle müssen neu zustimmen
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+function hasConsent(){ try { return JSON.parse(localStorage.getItem('sd_consent'))?.v === CONSENT_V; } catch(e){ return false; } }
+function clearLocal(){
+  try { Object.keys(localStorage).filter(k => k.startsWith('sd_')).forEach(k => localStorage.removeItem(k)); } catch(e){}
+}
+let pvMode = '';
+function openPv(mode){
+  pvMode = mode;
+  const pv = $('pv');
+  $('pvBody').classList.remove('hidden'); $('pvErr').classList.add('hidden'); $('pvReload').classList.add('hidden');
+  $('pvAsk').classList.toggle('hidden', mode !== 'ask');
+  $('pvInfo').classList.toggle('hidden', mode !== 'info');
+  pv.classList.remove('hidden'); $('pvBody').scrollTop = 0;
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => pv.classList.add('open')));
+}
+function closePv(){
+  const pv = $('pv'); pv.classList.remove('open'); pvMode = '';
+  document.body.style.overflow = '';
+  setTimeout(() => pv.classList.add('hidden'), reduce ? 0 : 450);
+}
+$('pvYes').onclick = () => {
+  try { localStorage.setItem('sd_consent', JSON.stringify({v:CONSENT_V, at:new Date().toISOString()})); } catch(e){}
+  $('splash')?.classList.add('leaving'); closePv(); setTimeout(enterApp, reduce ? 0 : 450);
+};
+$('pvNo').onclick = () => {
+  clearLocal(); pvMode = 'declined';
+  $('pvBody').classList.add('hidden'); $('pvAsk').classList.add('hidden');
+  $('pvErr').classList.remove('hidden'); $('pvReload').classList.remove('hidden');
+  let n = 5;
+  const iv = setInterval(() => { $('pvCount').textContent = --n; if (n <= 0){ clearInterval(iv); location.reload(); } }, 1000);
+};
+$('pvNow').onclick = () => location.reload();
+$('pvLink').onclick = e => { e.preventDefault(); openPv('info'); };
+$('pvClose').onclick = closePv;
+$('pv').onclick = e => { if (e.target === $('pv') && pvMode === 'info') closePv(); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && pvMode === 'info') closePv(); });
+$('pvDel').onclick = () => {
+  if (!confirm('Alle auf diesem Gerät gespeicherten Daten der App löschen (Plan, Auswahl, Zustimmung)?')) return;
+  clearLocal(); location.reload();
+};
+
 /* ---------- Logo von Wikimedia: Grün auslesen → Header-Farbe, Logo selbst weiß ---------- */
-fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg')
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+const appParts = () => document.querySelectorAll('header,main,#footer');
+appParts().forEach(e => e.inert = true); // App erst nach dem Startbildschirm bedienbar
+
+const logoP = fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg')
   .then(r => r.ok ? r.text() : Promise.reject()).then(svg => {
     const colors = [...svg.matchAll(/#([0-9a-f]{6}|[0-9a-f]{3})\b/gi)].map(m => m[0])
       .filter(c => !/^#(fff|ffffff|000|000000)$/i.test(c));
@@ -414,7 +575,7 @@ fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg
       document.querySelector('meta[name=theme-color]').content = colors[0];
     }
     const el = new DOMParser().parseFromString(svg, 'image/svg+xml').documentElement;
-    if (el.nodeName !== 'svg') return;
+    if (el.nodeName !== 'svg') return null;
     el.querySelectorAll('script').forEach(s => s.remove());
     el.querySelectorAll('style').forEach(s => s.textContent = s.textContent.replace(/#[0-9a-f]{3,6}\b/gi, '#fff'));
     el.querySelectorAll('*').forEach(n => {
@@ -427,30 +588,77 @@ fetch('https://upload.wikimedia.org/wikipedia/commons/7/75/Enercon_Logo_2026.svg
     el.setAttribute('aria-label','ENERCON');
     const headerSvg = document.importNode(el, true);
     $('logo').replaceChildren(headerSvg);
-    runSplash(document.importNode(el, true), headerSvg);
-  }).catch(() => endSplash());
+    return {splashSvg: document.importNode(el, true), headerSvg};
+  }).catch(() => null);
 
-/* ---------- Ladeanimation: Logo mittig, Y-Rotor dreht sich, dann fliegt alles in den Header ---------- */
-const NS = 'http://www.w3.org/2000/svg';
-let splashOver = false;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-let seen = false; try { seen = sessionStorage.getItem('sd_splash') === '1'; } catch(e){}
-if (seen || reduce) endSplash(true);
-setTimeout(() => { if (!document.querySelector('#sLogo svg')) endSplash(); }, 1500); // Logo kommt nicht → weiter
-$('splash').onclick = () => endSplash();
+/* ---------- Startbildschirm ----------
+   1. warten, bis Seite und Logo geladen sind   2. Logo erscheint, das Y dreht sich und bleibt stehen
+   3. Logo gleitet nach oben, „App starten“ erscheint   4. Datenschutz-Hinweis (falls noch nicht zugestimmt)
+   5. Logo fliegt in den Header, App ist bedienbar. Läuft bei jedem Aufruf bzw. Neuladen. */
+const pageLoaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, {once:true}));
+Promise.race([Promise.all([logoP, pageLoaded, document.fonts?.ready]).then(() => logoP), wait(6000).then(() => null)])
+  .then(startSplash);
 
-function endSplash(instant){
-  if (splashOver) return; splashOver = true;
-  try { sessionStorage.setItem('sd_splash','1'); } catch(e){}
-  document.body.classList.remove('splashing');
+let LOGO = null, skipSpin = null, welcomeShown = false;
+function startSplash(logo){
+  LOGO = logo;
   const sp = $('splash');
-  if (instant) return sp.remove();
-  sp.classList.add('gone'); setTimeout(() => sp.remove(), 350);
+  if (logo) $('sLogo').replaceChildren(logo.splashSvg);
+  else $('sLogo').innerHTML = '<span class="fallback">ENERCON</span>';
+  sp.classList.remove('loading');
+  if (reduce){ sp.classList.add('instant','ready'); return showWelcome(); }
+  requestAnimationFrame(() => {
+    sp.classList.add('ready');
+    const r = logo && addRotor(logo.splashSvg);
+    setTimeout(() => r ? spin(r) : showWelcome(), 450);
+  });
 }
 
+function spin(r){
+  const SPIN = 2200, TURNS = 720, t0 = performance.now();
+  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
+  let done = false;
+  const finish = delay => { if (done) return; done = true; skipSpin = null; r.restore(); setTimeout(showWelcome, delay); };
+  skipSpin = () => finish(0);
+  (function frame(now){
+    if (done) return;
+    const t = Math.min((now - t0) / SPIN, 1);
+    r.set(ease(t) * TURNS);
+    if (t < 1) requestAnimationFrame(frame); else finish(400);
+  })(t0);
+}
+$('splash').onclick = e => { if (skipSpin && !e.target.closest('button')) skipSpin(); };
+
+function showWelcome(){
+  if (welcomeShown) return; welcomeShown = true;
+  $('splash').classList.add('welcome');
+}
+$('sStart').onclick = () => hasConsent() ? enterApp() : openPv('ask');
+
+function enterApp(){
+  const sp = $('splash'); if (!sp || sp.dataset.out) return; sp.dataset.out = '1';
+  const done = () => { sp.remove(); document.body.classList.remove('splashing'); appParts().forEach(e => e.inert = false); };
+  if (reduce) return done();
+  const to = LOGO?.headerSvg.isConnected && $('sLogo').querySelector('svg') && LOGO.headerSvg.getBoundingClientRect();
+  if (!to || !to.width){ document.body.classList.remove('splashing'); sp.classList.add('gone'); return setTimeout(done, 380); }
+  const from = $('sLogo').getBoundingClientRect();
+  sp.classList.add('fly');
+  $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${to.width / from.width})`;
+  sp.style.height = document.querySelector('header').offsetHeight + 'px';
+  setTimeout(done, 720);
+}
+
+/* ---------- Rotor: nur das Y im Quadrat dreht sich ----------
+   Das Y ist die Lücke zwischen den drei Flächen des Bildzeichens. Es ist dreizählig symmetrisch um die
+   Quadratmitte (Arme bei 90°, 210°, 330°). Für die Drehung wird eine weiße Fläche mit Y-förmigem Loch gedreht:
+   die Nabe stammt aus dem Original-Logo, die drei Arme werden als gerade Streifen weit über den Rand
+   verlängert und am festen Quadrat abgeschnitten. So reicht das Y in jeder Stellung bis zum Rand, und nach
+   jeder Drittel-Umdrehung ist das Bild deckungsgleich mit dem Original. */
+const NS = 'http://www.w3.org/2000/svg';
+const ARM = 0.1138; // Breite eines Y-Arms relativ zur Quadratseite (aus dem Logo gemessen)
 function addRotor(svg){
   const shapes = [...svg.querySelectorAll('path,rect,polygon,polyline,circle,ellipse')].filter(n => !n.closest('defs,mask,clipPath'));
-  // Alles in Root-Koordinaten umrechnen (das Original-SVG kann verschachtelte Gruppen mit transform haben)
+  // Alles in Root-Koordinaten umrechnen (das Original-SVG hat verschachtelte Gruppen mit transform)
   const rootInv = svg.getCTM().inverse();
   const toRoot = n => rootInv.multiply(n.getCTM());
   const rootBox = n => {
@@ -468,53 +676,37 @@ function addRotor(svg){
   if (!icon.length) return null;
   const ix = Math.min(...icon.map(x => x.b.x)), iy = Math.min(...icon.map(x => x.b.y));
   const iw = Math.max(...icon.map(x => x.b.x + x.b.width)) - ix, ih = Math.max(...icon.map(x => x.b.y + x.b.height)) - iy;
-  if (Math.abs(iw - ih) > ih * 0.25) return null; // kein Quadrat erkannt → keine Rotor-Animation
+  if (Math.abs(iw - ih) > ih * 0.05) return null; // kein Quadrat erkannt → keine Rotor-Animation
   const mk = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
-  const sq = {x:ix, y:iy, width:iw, height:ih};
+  const S = (iw + ih) / 2, sq = {x:ix, y:iy, width:iw, height:ih};
+  const hx = ix + iw / 2, hy = iy + ih / 2;                       // Nabe = Quadratmitte
+  const big = {x:hx - 2*S, y:hy - 2*S, width:4*S, height:4*S};
   const defs = mk('defs', {});
-  // Maske = Quadrat minus Bildzeichen → genau das Y
-  const mask = mk('mask', {id:'yMask', maskUnits:'userSpaceOnUse', ...sq});
-  mask.append(mk('rect', {...sq, fill:'#fff'}));
+  // Maske: weiß = sichtbar (Flächen), schwarz = Loch (das Y). Reihenfolge so gewählt, dass nirgends zwei
+  // geglättete Kanten gegeneinander laufen (sonst entstehen Haarlinien):
+  // weißer Grund → schwarzer Kreis um die Nabe → Original-Flächen weiß darüber → gerade Arme schwarz
+  const mask = mk('mask', {id:'rMask', maskUnits:'userSpaceOnUse', ...big});
+  mask.append(mk('rect', {...big, fill:'#fff'}), mk('circle', {cx:hx, cy:hy, r:S * 0.3, fill:'#000'}));
   for (const {n, m} of icon){
     const c = n.cloneNode(true);
+    c.removeAttribute('id');
     c.setAttribute('transform', `matrix(${m.a} ${m.b} ${m.c} ${m.d} ${m.e} ${m.f})`);
-    c.setAttribute('fill','#000'); c.style.fill = '#000'; c.style.stroke = 'none'; mask.append(c);
+    c.setAttribute('fill','#fff'); c.style.fill = '#fff'; c.style.stroke = 'none'; mask.append(c);
   }
-  mask.append(mk('rect', {...sq, fill:'none', stroke:'#000', 'stroke-width': iw * 0.03})); // Maskenkante abdecken → keine Haarlinien
-  const clip = mk('clipPath', {id:'sqClip'}); clip.append(mk('rect', sq));
+  for (const a of [90, 210, 330]) // gerade Arme, ab innerhalb der Nabe bis weit über den Rand
+    mask.append(mk('rect', {x:hx + S*0.22, y:hy - S*ARM/2, width:2*S, height:S*ARM, fill:'#000', transform:`rotate(${a} ${hx} ${hy})`}));
+  const clip = mk('clipPath', {id:'rSq'}); clip.append(mk('rect', sq));
   defs.append(mask, clip);
-  const hx = ix + iw / 2, hy = iy + ih * 0.40; // Nabe
   const rotor = mk('g', {});
-  rotor.append(mk('rect', {...sq, fill:getComputedStyle(document.documentElement).getPropertyValue('--green').trim(), mask:'url(#yMask)'}));
-  const wrap = mk('g', {'clip-path':'url(#sqClip)'});
-  wrap.append(mk('rect', {...sq, fill:'#fff'}), rotor); // weißes Quadrat schließt das Original-Y, Rotor drüber
+  rotor.append(mk('rect', {...big, fill:'#fff', mask:'url(#rMask)'}));
+  const wrap = mk('g', {'clip-path':'url(#rSq)'});
+  wrap.append(rotor);
   svg.prepend(defs); svg.append(wrap);
-  icon.forEach(({n}) => n.style.visibility = 'hidden'); // Original-Zeichen solange ausblenden → keine Haarlinien
-  return {rotor, hx, hy, wrap, icon};
-}
-
-function runSplash(svg, headerSvg){
-  if (splashOver) return;
-  $('sLogo').replaceChildren(svg);
-  const r = addRotor(svg);
-  const SPIN = r ? 1300 : 500, t0 = performance.now();
-  const ease = t => t < .5 ? 4*t*t*t : 1 - Math.pow(-2*t + 2, 3) / 2;
-  (function frame(now){
-    const t = Math.min((now - t0) / SPIN, 1);
-    if (r) r.rotor.setAttribute('transform', `rotate(${ease(t) * 360} ${r.hx} ${r.hy})`);
-    if (t < 1) return requestAnimationFrame(frame);
-    if (r){ r.icon.forEach(({n}) => n.style.visibility = ''); r.wrap.remove(); } // nach voller Umdrehung deckungsgleich mit dem Original
-    fly();
-  })(t0);
-  function fly(){
-    const sp = $('splash'), from = $('sLogo').getBoundingClientRect(), to = headerSvg.getBoundingClientRect();
-    if (!to.width) return endSplash();
-    const sc = to.width / from.width;
-    sp.classList.add('fly');
-    $('sLogo').style.transform = `translate(${to.left - from.left - from.width/2}px, ${to.top - from.top - from.height/2}px) scale(${sc})`;
-    sp.style.height = document.querySelector('header').offsetHeight + 'px';
-    setTimeout(() => { document.body.classList.remove('splashing'); endSplash(true); }, 720);
-  }
+  icon.forEach(({n}) => n.style.visibility = 'hidden');
+  return {
+    set: a => rotor.setAttribute('transform', `rotate(${a} ${hx} ${hy})`),
+    restore(){ icon.forEach(({n}) => n.style.visibility = ''); wrap.remove(); defs.remove(); }
+  };
 }
 </script>
 </body>
