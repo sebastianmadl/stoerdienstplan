@@ -276,6 +276,12 @@
   .about-gift svg{flex:none}
   .about dl{margin:0;text-align:left}
   .about dt{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-top:12px}
+  .about-priv{display:flex;align-items:center;gap:12px;width:100%;margin:16px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;
+    background:#fff;font:inherit;color:var(--green);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .about-priv:active{background:var(--green-light)}
+  .about-priv span{flex:1;font-size:15px;font-weight:700}
+  .about-priv small{display:block;font-size:13px;font-weight:500;color:var(--muted);margin-top:1px}
+  .about-priv svg{flex:none}
   .about dd{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--text)}
   .inst{text-align:left;margin:16px auto 0;padding-left:24px;max-width:340px;font-size:15px;line-height:1.5;color:#33434f}
   .inst li{margin-bottom:8px}
@@ -540,8 +546,13 @@
         <dl>
           <dt>Erstellt von</dt><dd>Sebastian M.</dd>
           <dt>Wofür</dt><dd>Der Stördienstplan in vereinfachter Form: deine eigenen Dienste auf einen Blick, mit Export in deinen Kalender und einer Übersicht aller Stördienste.</dd>
-          <dt>Datenschutz</dt><dd>Die Excel wird nur auf deinem Gerät gelesen und nirgends hochgeladen.</dd>
+          <dt>Datenschutz</dt><dd>Aus Datenschutzgründen wird die Excel-Datei nur auf deinem Gerät eingelesen und nicht hochgeladen.</dd>
         </dl>
+        <button type="button" class="about-priv" id="aboutPriv">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.8 4.5 5.8v5.7c0 4.6 3.2 8.3 7.5 9.7 4.3-1.4 7.5-5.1 7.5-9.7V5.8z"/><path d="m8.8 12 2.3 2.3 4.2-4.3"/></svg>
+          <span>Datenschutz &amp; Hinweise<small>Weitere Informationen</small></span>
+          <svg class="go" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </button>
         <div class="sign">© <span class="cYear">2026</span><span class="bar"></span>Sebastian M.</div>
       </div>
     </div>
@@ -1087,6 +1098,7 @@ addEventListener('scroll', closeMenu, {passive:true});
 $('mQuit').onclick = () => { closeMenu(); openPv('quit'); };
 // Copyright: 2026 bis zum aktuellen Jahr des Geräts, frühere Jahre werden ignoriert
 { const y = new Date().getFullYear(); if (y > 2026) document.querySelectorAll('.cYear').forEach(e => e.textContent = '2026–' + y); }
+$('aboutPriv').onclick = () => openPv('info');
 $('mAbout').onclick = () => { closeMenu(); openPv('about'); };
 $('mHelp').onclick = () => { closeMenu(); openPv('help'); };
 $('mInstall').onclick = async () => {
