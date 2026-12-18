@@ -87,8 +87,8 @@
   .week.open .det{grid-template-rows:1fr}
   .det > div{overflow:hidden;min-height:0}
   .det-in{padding:0 18px 10px 76px}
-  .dday{display:grid;grid-template-columns:auto 1fr;column-gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
-  .dday b{font-weight:600;white-space:nowrap}
+  .dday{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
+  .dday b{font-weight:600;min-width:0}
   .dday span{color:var(--text);text-align:right;white-space:nowrap}
   .dday small{grid-column:1 / -1;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
   .dday small:only-child{margin-top:0}
@@ -476,7 +476,7 @@ function detailHtml(b, self){
   // Gilt für den ganzen Dienst dasselbe, stehen Tage und Uhrzeit schon in der Zeile darüber
   if (parts.length === 1) return `<div class="dday"><small>${who(parts[0].m)}</small></div>`;
   return parts.map(({from, to, time, m}) => `<div class="dday"><b>${to > from
-      ? `${WD[from.getUTCDay()]} – ${WD[to.getUTCDay()]} · ${fmt(from)} – ${fmt(to)}` : `${WD[from.getUTCDay()]} ${fmt(from)}`}</b><span>${esc(time)} Uhr</span>
+      ? `${WD[from.getUTCDay()]}–${WD[to.getUTCDay()]} · ${fmt(from)}–${fmt(to)}` : `${WD[from.getUTCDay()]} ${fmt(from)}`}</b><span>${esc(time)} Uhr</span>
       <small>${who(m)}</small></div>`).join('');
 }
 
