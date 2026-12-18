@@ -111,27 +111,23 @@
   .week-h .more{flex:none;color:var(--green)}
   .week.open .week-h .more{fill:var(--green);stroke:#fff}
   .week.open .week-h .more circle{stroke:var(--green)}
-  .blk{border-top:1px solid var(--line)}
-  .row{display:flex;align-items:center;gap:12px;padding:11px 18px}
+  .blk{border-top:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;padding:6px 18px}
+  .blk > .shift{margin-top:8px}
+  .blk > .gcal{margin-top:4px}
   .det{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.2,.8,.2,1)}
   .week.open .det{grid-template-rows:1fr}
   .det > div{overflow:hidden;min-height:0}
-  .det-in{padding:0 18px 10px 76px}
-  .dday{display:grid;grid-template-columns:1fr auto;column-gap:10px;padding:7px 0;border-top:1px dashed var(--line);font-size:14px}
-  .dday b{font-weight:600;min-width:0}
-  .dday span{color:var(--text);text-align:right;white-space:nowrap}
-  .dday small{grid-column:1 / -1;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
-  .dday small:only-child{margin-top:0}
-  @media (max-width:389px){.det-in{padding-left:18px}}
+  .det-in{flex:1;min-width:0}
+  .dday{padding:8px 0;border-top:1px dashed var(--line)}
+  .dday:first-child{border-top:0}
+  .dday b{display:block;font-weight:600;font-size:15px}
+  .dday span,.dday small{display:block;font-size:13px;color:var(--muted);margin-top:2px;overflow-wrap:anywhere}
   @media (prefers-reduced-motion: reduce){.det{transition:none}}
   .shift{font-size:12px;font-weight:700;padding:5px 0;border-radius:6px;width:46px;text-align:center;flex:none}
   .s-Früh{background:#fff2d6;color:#8a5a00}
   .s-Spät{background:#e3e8fb;color:#33428a}
   .s-Tag{background:var(--green-light);color:var(--green)}
   .s-other{background:#eef0f1;color:#5b6b78}
-  .row .info{flex:1;min-width:0}
-  .row .days{font-weight:600;font-size:15px}
-  .row .sub{font-size:13px;color:var(--muted);margin-top:2px}
   .gcal{flex:none;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;
     color:var(--green);background:var(--green-light)}
   .badge{font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--green);color:#fff}
@@ -580,16 +576,9 @@ function detailHtml(b, self){
     if (last && last.key === key) last.to = d; else parts.push({key, from:d, to:d, time, m});
   }
   const who = m => m.length ? 'mit ' + m.map(esc).join(', ') : 'kein Kollege eingetragen';
-  // Gilt für den ganzen Dienst dasselbe, stehen Tage und Uhrzeit schon in der Zeile darüber
-  if (parts.length === 1) return `<div class="dday"><small>${who(parts[0].m)}</small></div>`;
   return parts.map(({from, to, time, m}) => `<div class="dday"><b>${to > from
-      ? `${WD[from.getUTCDay()]}–${WD[to.getUTCDay()]} · ${fmt(from)}–${fmt(to)}` : `${WD[from.getUTCDay()]} ${fmt(from)}`}</b><span>${esc(time)} Uhr</span>
+      ? `${WD[from.getUTCDay()]} – ${WD[to.getUTCDay()]} · ${fmt(from)} – ${fmt(to)}` : `${WD[from.getUTCDay()]} ${fmt(from)}`}</b><span>${esc(time)} Uhr · ${esc(b.site)}</span>
       <small>${who(m)}</small></div>`).join('');
-}
-
-function dayLabel(b){
-  if (b.days === 1) return `${WD[b.start.getUTCDay()]} ${fmt(b.start)}`;
-  return `${WD[b.start.getUTCDay()]} – ${WD[b.end.getUTCDay()]} · ${fmt(b.start)} – ${fmt(b.end)}`;
 }
 
 function gcalUrl(b){
@@ -634,13 +623,12 @@ function render(){
         <div class="mid"><div class="range">${fmt(mon)} – ${fmt(sun)}${sun.getUTCFullYear()}</div>
           <div class="chips">${[...new Set(items.map(b => b.shift))].map(chipHtml).join('')}${now ? '<span class="badge">Diese Woche</span>' : ''}</div></div>
         <svg class="more" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><path d="M12 7.2v.1"/></svg></div>
-      <div class="det"><div>${items.map(b => `<div class="blk"><div class="row">
+      <div class="det"><div>${items.map(b => `<div class="blk">
         ${chipHtml(b.shift)}
-        <div class="info"><div class="days">${dayLabel(b)}</div>
-          <div class="sub">${esc(b.time)} · ${esc(b.site)}</div></div>
+        <div class="det-in">${detailHtml(b, name)}</div>
         ${IS_ANDROID ? `<a class="gcal" href="${gcalUrl(b)}" target="_blank" rel="noopener" title="In Google Kalender">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg></a>` : ''}
-      </div><div class="det-in">${detailHtml(b, name)}</div></div>`).join('')}</div></div>
+      </div>`).join('')}</div></div>
     </div>`;
   }).join('') : '<div class="card empty">Keine kommenden Dienste im Plan.</div>';
 }
